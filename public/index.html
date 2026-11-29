@@ -99,6 +99,31 @@ fbq('init','1369928625011386');fbq('track','PageView');
 <link rel="preload" as="font" type="font/woff2" href="/fontes/poppins-600.woff2" crossorigin>
 <link rel="stylesheet" href="/style.css?v=16">
 <style>
+/* ===== COMPRA SEGURA, NO RODAPE DO CARTAO DE PRECO =====   (29/11/2026)
+   Fica aqui dentro, e nao no style.css, de proposito: o style.css e carregado
+   por 53 paginas e o numero de versao no endereco dele teria de subir em todas
+   elas so por causa de uma regra que so a home usa. Mesmo motivo do bloco do
+   preco do banner, logo acima.
+
+   O FUNDO E O --soft DE PROPOSITO. O arquivo do Mercado Pago foi recortado com
+   fundo transparente, entao ele encaixa em qualquer superficie, mas o --soft
+   separa a linha do corpo branco do cartao sem precisar de outra borda.
+
+   O SIMBOLO DO PIX NAO PODE SER ALTERADO. Manual de Uso da Marca Pix do Banco
+   Central, versao 1.6: o verde e o Verde Pix (#77B6A8, Pantone 7472 C), o
+   tamanho minimo no digital e 24 px, e gradiente, contorno e sombra sao
+   proibidos. Por isso ele vai com 26 px e sem nenhum efeito. */
+.pricebox .segura{display:flex;gap:12px;align-items:flex-start;text-align:left;
+  background:var(--soft);border-top:1px solid var(--line);
+  margin:24px -30px -30px;padding:18px 30px 20px}
+.pricebox .segura > svg{flex:none;width:30px;height:30px;color:var(--deep);margin-top:2px}
+.pricebox .segura b{display:block;font-family:'Poppins',sans-serif;font-size:15px;color:var(--deep)}
+.pricebox .segura span{display:block;font-size:14px;color:#4A5F66;line-height:1.45;margin-top:1px}
+/* o intervalo de 14px e a area de respiro que o manual do Pix exige */
+.pricebox .pagamentos{display:flex;gap:14px;align-items:center;margin-top:10px}
+.pricebox .pagamentos img{height:22px;width:auto;display:block}
+.pricebox .pagamentos img.pix{height:26px}
+
 /* ============================================================
    CARROSSEL DE DEPOIMENTOS - CSS EMBUTIDO DE PROPOSITO.
    Fica aqui dentro, e nao no style.css, para a secao funcionar
@@ -256,7 +281,7 @@ fbq('init','1369928625011386');fbq('track','PageView');
     <h2 class="title">Como funciona</h2>
     <p class="lead">Em 3 passos você resolve sua saúde sem sair de casa.</p>
     <div class="steps">
-      <div class="step"><div class="n">1</div><h3>Agende e pague no Pix</h3><p>Escolha dia e horário e pague R$ 40 no Pix. Confirmação na hora.</p></div>
+      <div class="step"><div class="n">1</div><h3>Escolha o seu horário</h3><p>Veja os horários livres e marque o que couber no seu dia, sem fila e sem sala de espera. A confirmação é na hora.</p></div>
       <div class="step"><div class="n">2</div><h3>Consulta por vídeo</h3><p>Fale com um médico de verdade pelo celular, em poucos minutos.</p></div>
       <div class="step"><div class="n">3</div><h3>Receba seus documentos</h3><p>Se indicado, você recebe receita ou atestado digital, válidos em todo o Brasil.</p></div>
     </div>
@@ -298,6 +323,22 @@ fbq('init','1369928625011386');fbq('track','PageView');
         </ul>
         <br>
         <a class="btn" href="/agendamento">Quero me consultar</a>
+        <div class="segura">
+          <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect x="4" y="10" width="32" height="21" rx="3.5" stroke="currentColor" stroke-width="2.4"/>
+            <path d="M4 17h32" stroke="currentColor" stroke-width="2.4"/>
+            <path d="M9.5 25h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <b>Compra segura</b>
+            <span>Pagamento processado pelo Mercado Pago.</span>
+            <div class="pagamentos">
+              <img src="/img/mp-lockup.webp" alt="Mercado Pago" width="386" height="102" loading="lazy">
+              <img class="pix" src="/img/pix-120.webp" alt="Pix" width="120" height="120" loading="lazy">
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
