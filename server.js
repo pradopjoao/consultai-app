@@ -459,6 +459,14 @@ const {
   BREVO_API_KEY = '',      // chave da API do Brevo (envio de e-mail por HTTPS)
   NOTIF_EMAIL_FROM = '',   // remetente validado no Brevo
   NOTIF_EMAIL_TO = '',     // quem recebe o aviso interno (ex.: octahealth@hotmail.com)
+  /* Para onde vai a resposta do paciente.                     (30/11/2026)
+     O remetente contato@vemconsultai.com.br envia mas não tem caixa de
+     entrada, então quem apertava "Responder" num e-mail nosso escrevia
+     para o vazio, inclusive paciente que já tinha pago. Enquanto a caixa
+     de verdade não existe, a resposta é desviada para um endereço que
+     existe. Quando a caixa própria entrar no ar, troque este valor pela
+     variável de ambiente, sem publicar nada. */
+  REPLY_TO_PACIENTE = 'pr.enterprisedb@gmail.com',
   // Meta CAPI (Conversions API) — envio de vendas pelo servidor, que o navegador perde.
   META_DATASET_ID = '1369928625011386', // = ID do seu pixel (já preenchido)
   META_CAPI_TOKEN = '',                 // GERAR no Gerenciador de Eventos → Conversions API
@@ -629,15 +637,45 @@ function registrarCsv(linhasReais, erro) {
    passar a mostrar mais dias, este numero sobe junto. */
 const LEMBRETE_DIAS = 16;
 
+/* QUANTAS HORAS SEM NENHUMA CONSULTA A FRENTE ATE VIRAR ALARME.
+   ----------------------------------------------------------------------
+   Calibragem corrigida em 30/11/2026. Na primeira versao, "nenhuma consulta
+   futura na lista" virava alarme na hora. Errado: os pacientes daqui marcam
+   no mesmo dia, poucas horas antes, entao depois da ultima consulta da noite
+   a agenda a frente fica legitimamente vazia ate alguem marcar no dia
+   seguinte. O alarme gritava toda madrugada, e alarme que grita todo dia e
+   alarme que se aprende a ignorar, que era exatamente o problema que este
+   termometro existe para resolver.
+   Vinte e quatro horas seguidas sem ninguem marcado e outra coisa: num
+   servico que faz cerca de 12 consultas por dia, isso nao acontece por
+   acaso. Ai sim e alarme. */
+const LEMBRETE_HORAS_ATE_ALARME = 24;
+
 const lembreteEstado = {
   ultimaVarredura: null,  // ISO da ultima vez que a rotina rodou inteira
   enxergouFuturo: null,   // a ultima varredura viu alguma consulta ainda por vir?
+  semFuturoDesde: null,   // ISO de quando a agenda a frente ficou vazia
+  ultimoAviso: null,      // ISO do ultimo aviso escrito no log (trava de repeticao)
   ultimoEnvio: null,      // ISO do ultimo lembrete que saiu
   ultimoErro: null,       // { quando, motivo }
 };
 function registrarVarreduraLembrete(enxergouFuturo) {
-  lembreteEstado.ultimaVarredura = new Date().toISOString();
+  const agora = new Date().toISOString();
+  lembreteEstado.ultimaVarredura = agora;
   lembreteEstado.enxergouFuturo = enxergouFuturo;
+  // Guarda DESDE QUANDO esta sem consulta a frente, nao so que esta.
+  // E o "desde quando" que separa noite tranquila de defeito.
+  if (enxergouFuturo) lembreteEstado.semFuturoDesde = null;
+  else if (!lembreteEstado.semFuturoDesde) lembreteEstado.semFuturoDesde = agora;
+}
+/* Trava de repeticao do log. A varredura roda de 3 em 3 minutos, entao sem
+   isto uma madrugada tranquila escreveria umas 200 linhas iguais. */
+function avisoDoLembreteCabeNoLog() {
+  const agora = Date.now();
+  if (lembreteEstado.ultimoAviso &&
+      agora - Date.parse(lembreteEstado.ultimoAviso) < 60 * 60 * 1000) return false;
+  lembreteEstado.ultimoAviso = new Date().toISOString();
+  return true;
 }
 function registrarLembreteEnviado() {
   lembreteEstado.ultimoEnvio = new Date().toISOString();
@@ -909,7 +947,9 @@ async function confirmarPaciente(p, protocolo) {
     ${itemLista('Tenha em mãos seus exames ou receitas anteriores, se tiver.')}
     <p style="margin:12px 0 0;color:#5C7178;font-size:13px">Precisa reagendar? É só chamar no WhatsApp <a href="https://wa.me/5511976544002" style="color:#0F766E;text-decoration:none"><b>(11) 97654-4002</b></a>.</p>`;
   try {
-    if (await enviarEmail(p.paciente.email, 'Consulta confirmada — ' + dt + ' às ' + p.slot.horario + ' | Consultaí', emailShell('Consulta confirmada', corpo, null, p.marca))) {
+    // O 4º argumento é o "Responder para". Sem ele, a resposta do paciente
+    // ia para contato@vemconsultai.com.br, que não tem caixa. (30/11/2026)
+    if (await enviarEmail(p.paciente.email, 'Consulta confirmada — ' + dt + ' às ' + p.slot.horario + ' | Consultaí', emailShell('Consulta confirmada', corpo, null, p.marca), REPLY_TO_PACIENTE)) {
       console.log('[email] confirmação enviada ao paciente ' + p.paciente.email);
     }
   } catch (e) { console.error('[email] falha na confirmação ao paciente: ' + e.message); }
@@ -1606,20 +1646,29 @@ app.get('/api/health', (req, res) => {
         Date.parse(lembreteEstado.ultimoErro.quando) >= Date.parse(lembreteEstado.ultimaVarredura)
       );
 
+      const msSemFuturo = lembreteEstado.semFuturoDesde
+        ? agora - Date.parse(lembreteEstado.semFuturoDesde) : null;
+
       let situacao;
       if (falhando)                           situacao = 'LEMBRETE FALHANDO';
       else if (msVarredura === null)          situacao = 'a rotina ainda nao rodou desde que o servidor subiu';
       // A varredura roda de 3 em 3 minutos. Passou de 15, o relogio parou.
       else if (msVarredura > 15 * 60 * 1000)  situacao = 'RELOGIO DO LEMBRETE PAROU';
-      // Foi este o sintoma de 25/11: rodando, sem erro, e sem enxergar nada.
+      /* Sintoma de 25/11: rodando, sem erro, e sem enxergar nada. So vira
+         alarme depois de 24 horas assim, porque algumas horas sem ninguem
+         marcado a frente e noite normal. Ver LEMBRETE_HORAS_ATE_ALARME. */
+      else if (msSemFuturo !== null && msSemFuturo > LEMBRETE_HORAS_ATE_ALARME * 3600 * 1000)
+                                              situacao = 'SEM ENXERGAR NENHUMA CONSULTA FUTURA HA MAIS DE ' +
+                                                         LEMBRETE_HORAS_ATE_ALARME + ' HORAS';
       else if (lembreteEstado.enxergouFuturo === false)
-                                              situacao = 'RODANDO MAS SEM ENXERGAR NENHUMA CONSULTA FUTURA';
+                                              situacao = 'ok, varrendo a agenda (nenhuma consulta por vir neste momento)';
       else                                    situacao = 'ok, varrendo a agenda';
 
       return {
         situacao,
         ultimaVarredura: horarioBR(lembreteEstado.ultimaVarredura),
         enxergaConsultaFutura: lembreteEstado.enxergouFuturo,
+        semConsultaFuturaDesde: horarioBR(lembreteEstado.semFuturoDesde),
         ultimoLembreteEnviado: horarioBR(lembreteEstado.ultimoEnvio),
         janelaDeBuscaEmDias: LEMBRETE_DIAS,
         ultimoErro: lembreteEstado.ultimoErro ? {
@@ -1919,14 +1968,16 @@ async function rodarRecuperacao() {
           && pg.point_of_interaction.transaction_data.qr_code) || '';
         const ok = await enviarEmail(m.email,
           'Seu horário de ' + dataBR(m.data) + ' às ' + m.horario + ' ainda está reservado',
-          emailShell('Seu horário ainda está reservado', corpoRecup1(m, copia), null, m.marca));
+          emailShell('Seu horário ainda está reservado', corpoRecup1(m, copia), null, m.marca),
+          REPLY_TO_PACIENTE);
         marca.e1 = true; recupEnviados.set(id, marca); salvarRecup(); enviados++;
         console.log('[recuperacao] e-mail 1 ' + (ok ? 'enviado' : 'FALHOU') + ' — ' + id + ' — ' + m.email);
         await avisarWhatsRecuperacao(m, 1);   // e-mail pro médico com o botão do WhatsApp
       } else if (!marca.e2 && idade >= RECUP_MIN_2 && idade < RECUP_MIN_2 + 180) {
         const ok = await enviarEmail(m.email,
           'Você começou um agendamento na ' + assinatura,
-          emailShell('Ficou faltando só o pagamento', corpoRecup2(m), '#0F766E', m.marca));
+          emailShell('Ficou faltando só o pagamento', corpoRecup2(m), '#0F766E', m.marca),
+          REPLY_TO_PACIENTE);
         marca.e2 = true; recupEnviados.set(id, marca); salvarRecup(); enviados++;
         console.log('[recuperacao] e-mail 2 ' + (ok ? 'enviado' : 'FALHOU') + ' — ' + id + ' — ' + m.email);
         await avisarWhatsRecuperacao(m, 2);   // e-mail pro médico com o botão do WhatsApp
@@ -1999,11 +2050,15 @@ async function rodarLembretes() {
       }
     }
     registrarVarreduraLembrete(futuras > 0);
-    /* Log só quando a varredura não enxerga nenhuma consulta por vir, que é
-       a assinatura da busca cortada. Em dia normal isto não escreve nada, e
-       o log não enche com 480 linhas por dia. */
-    if (futuras === 0) {
-      console.log('[lembrete] varredura sem nenhuma consulta futura — ' + pagos.length +
+    /* Log só quando a varredura não enxerga nenhuma consulta por vir, e no
+       máximo uma vez por hora. A noite tranquila, com a agenda vazia, é
+       normal aqui, então isto é um registro, não um susto. O número de
+       pagamentos é a parte útil: se um dia ele travar num valor redondo
+       como 50, é a busca voltando a vir cortada. */
+    if (futuras === 0 && avisoDoLembreteCabeNoLog()) {
+      const horas = lembreteEstado.semFuturoDesde
+        ? Math.round((Date.now() - Date.parse(lembreteEstado.semFuturoDesde)) / 360000) / 10 : 0;
+      console.log('[lembrete] nenhuma consulta por vir há ' + horas + 'h — ' + pagos.length +
         ' pagamentos aprovados na janela de ' + LEMBRETE_DIAS + ' dias');
     }
   } catch (e) {
