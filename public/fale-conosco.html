@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fale conosco | Consultaí</title>
+<meta name="description" content="Fale com a Consultaí: dúvida sobre agendamento, pagamento, documento ou os seus dados. Respondemos por e-mail em até 1 dia útil.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://vemconsultai.com.br/fale-conosco">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Consultaí">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Fale conosco | Consultaí">
+<meta property="og:description" content="Dúvida, elogio, reclamação ou pedido sobre os seus dados. Escreva e a gente responde.">
+<meta property="og:url" content="https://vemconsultai.com.br/fale-conosco">
+<meta property="og:image" content="https://vemconsultai.com.br/og-image-2.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://vemconsultai.com.br/og-image-2.png">
+<!-- Meta Pixel (carregamento adiado).
+     A fila do fbq e criada agora e guarda o PageView. O arquivo pesado,
+     fbevents.js (107 kB), so entra depois que a pagina termina de carregar,
+     ou no primeiro toque do leitor, o que vier antes. Nenhuma medicao se
+     perde: o evento sai da fila assim que a biblioteca chega.
+     Isto vale so nas paginas de conteudo. Na home e no /agendamento o pixel
+     continua carregando na hora, porque la um PageView atrasado e sinal de
+     conversao em risco. Decisao do Dr. Joao em 10/08/2026. -->
+<script>
+!function(f,b,e,n){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[]}(window,document,'script');
+fbq('init','1369928625011386');fbq('track','PageView');
+(function(){
+  var feito=false;
+  function carrega(){
+    if(feito)return; feito=true;
+    var t=document.createElement('script');
+    t.async=true; t.src='https://connect.facebook.net/en_US/fbevents.js';
+    document.head.appendChild(t);
+  }
+  function agenda(){ setTimeout(carrega, 1500); }
+  if(document.readyState==='complete') agenda();
+  else window.addEventListener('load', agenda);
+  ['pointerdown','keydown','touchstart','scroll'].forEach(function(ev){
+    window.addEventListener(ev, carrega, {once:true, passive:true});
+  });
+})();
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1369928625011386&ev=PageView&noscript=1"/></noscript>
+<!-- End Meta Pixel -->
+<!-- Fontes proprias, servidas por nos. Sem servidor de terceiro no
+     caminho critico. As cinco que o site realmente usa vem com preload,
+     desde 25/11/2026: sem isso, tres delas chegavam depois que a pagina
+     ja tinha aparecido e trocavam de desenho na frente do leitor. -->
+<link rel="preload" as="font" type="font/woff2" href="/fontes/inter-400.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fontes/poppins-800.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fontes/inter-600.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fontes/poppins-700.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fontes/poppins-600.woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=16">
+<style>
+/* ===== PAGINA FALE CONOSCO =====                            (30/11/2026)
+   O estilo fica embutido aqui, e nao no style.css, pelo mesmo motivo da linha
+   de compra segura da home: o style.css e carregado pelas 53 paginas do site
+   e o numero de versao no endereco dele teria de subir em todas elas so por
+   causa de regras que uma pagina so usa. */
+.canais{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:900px;margin:0 auto}
+.canal{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);
+  border-radius:16px;padding:16px 18px;text-decoration:none;color:var(--ink);transition:.18s}
+a.canal:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:0 12px 26px rgba(12,74,82,.09)}
+.canal svg{flex:none;width:26px;height:26px;color:var(--teal)}
+.canal b{display:block;font-family:'Poppins',sans-serif;font-size:14px;color:var(--deep)}
+.canal span{display:block;font-size:14px;color:#4A5F66}
+.canal.estatico{cursor:default}
+
+.aviso-urg{max-width:640px;margin:0 auto 20px;background:#FFF4F1;border:1px solid #F8DCD4;
+  border-radius:14px;padding:14px 18px;font-size:14.5px;line-height:1.55;color:var(--ink)}
+.aviso-urg b{color:var(--deep)}
+.aviso-urg a{color:#0F6B63}
+
+/* "obrigatório" e "opcional" vao escritos por extenso, e nao so como asterisco
+   colorido: cor nao pode ser o unico sinal de que um campo e obrigatorio. */
+.formcard .ob{float:right;font-weight:600;font-size:11.5px;color:#9A2A12;letter-spacing:.3px;text-transform:uppercase}
+.formcard .op{float:right;font-weight:600;font-size:11.5px;color:#4A5F66;letter-spacing:.3px}
+.formcard .ajuda{margin:6px 0 0;font-size:13px;color:#4A5F66;line-height:1.45}
+.formcard .erro{margin:6px 0 0;font-size:13px;color:#9A2A12;font-weight:600;line-height:1.45}
+.formcard input[aria-invalid="true"],.formcard select[aria-invalid="true"],
+.formcard textarea[aria-invalid="true"]{border-color:#E09C8A;background:#FFF8F6}
+.formcard .arq input[type=file]{padding:11px 12px;background:var(--soft);cursor:pointer}
+.formcard .lgpd{margin:14px 0 0;font-size:12.5px;color:#4A5F66;line-height:1.5;text-align:center}
+.formcard .lgpd a{color:#0F6B63}
+
+.formcard .valida{background:#EEF8F6;border:1px solid #CFE8E2;border-radius:14px;padding:16px 18px;margin:0 0 18px}
+.formcard .valida b{color:var(--deep)}
+.formcard .valida > b{display:block;font-family:'Poppins',sans-serif;font-size:15px;margin-bottom:8px}
+.formcard .valida p{margin:0 0 9px;font-size:14px;line-height:1.55;color:var(--ink)}
+.formcard .valida p:last-child{margin-bottom:0}
+.formcard .valida a{color:#0F6B63}
+
+/* a linha do CPF ganha fundo quando ele passa a ser obrigatorio */
+.formcard .pede-cpf{background:#FFF7F4;border-radius:12px;padding:12px 14px;margin:0 -14px 16px}
+
+.formcard .ok{text-align:center;padding:34px 10px}
+.formcard .ok .ic{font-size:46px;line-height:1}
+.formcard .ok h2{color:var(--deep);margin:12px 0 6px;font-size:22px}
+.formcard .ok p{color:#4A5F66;font-size:15px;line-height:1.55}
+
+@media(max-width:860px){ .canais{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="/"><svg viewBox="0 0 120 120"><rect x="14" y="16" width="92" height="74" rx="22" fill="#15A39A"/><path d="M34 86 L34 104 L52 86 Z" fill="#15A39A"/><polyline points="26,55 45,55 54,38 64,72 73,55 96,55" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="99" cy="27" r="16" fill="#FF6B4A"/><path d="M99 19 v16 M91 27 h16" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><span class="w">Consult<span class="d">aí</span></span></a>
+    <nav class="menu">
+      <a href="/">Início</a>
+      <a href="/#como-funciona">Como funciona</a>
+      <a href="/consulta-medica-online">Consulta online</a>
+      <a href="/atestado-medico-online">Atestado online</a>
+      <a href="/#faq">Dúvidas</a>
+      <a href="/blog">Blog</a>
+      <a href="/sobre">Sobre</a>
+      <a class="mobcta" href="/agendamento">Agendar consulta</a>
+    </nav>
+    <div class="nav-right">
+      <a class="btn ghost" href="/agendamento">Agendar consulta</a>
+      <button class="hamburger" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<section class="hero mini">
+  <div class="wrap" style="position:relative">
+    <span class="pill">💬 Atendimento</span>
+    <h1>Fale conosco</h1>
+    <p class="sub">Dúvida, elogio, reclamação ou pedido sobre os seus dados: escreva aqui e a gente responde por e-mail.</p>
+  </div>
+</section>
+
+<section style="padding-top:44px;padding-bottom:12px">
+  <div class="wrap">
+    <div class="canais">
+      <a class="canal" href="https://wa.me/5511976544002?text=Ol%C3%A1%21%20Quero%20falar%20com%20a%20Consulta%C3%AD.">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20z"/><path d="M9.3 7.6c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.4-.3.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.8 4.4 3.8 2.2.9 2.6.7 3.1.6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3-1.7-.8c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.3.1-.4l.4-.5.2-.4v-.4l-.7-1.6z"/></svg>
+        <div><b>WhatsApp</b><span>(11) 97654-4002</span></div>
+      </a>
+      <a class="canal" href="mailto:contato@vemconsultai.com.br">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M3 6l9 6 9-6"/></svg>
+        <div><b>E-mail</b><span>contato@vemconsultai.com.br</span></div>
+      </a>
+      <div class="canal estatico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <div><b>Prazo de resposta</b><span>até 1 dia útil</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:18px">
+  <div class="wrap">
+    <div class="aviso-urg">
+      <b>Este canal não atende urgência nem dúvida médica.</b>
+      Se for emergência, procure um pronto-socorro ou ligue <b>192 (SAMU)</b>. Para ser avaliado
+      por um médico, <a href="/agendamento">agende uma consulta</a>.
+    </div>
+
+    <form class="formcard" id="faleForm" onsubmit="return enviarFale(event)" novalidate>
+      <div class="frow">
+        <label for="f_assunto">Sobre o que você quer falar? <span class="ob">obrigatório</span></label>
+        <select id="f_assunto" name="assunto" required>
+          <option value="">Escolha um assunto</option>
+          <option>Dúvida sobre agendamento ou horário</option>
+          <option data-cpf="1">Problema com pagamento ou reembolso</option>
+          <option data-cpf="1">Validar um documento (receita, atestado ou exame)</option>
+          <option data-cpf="1">Meus dados pessoais (LGPD)</option>
+          <option>Elogio ou reclamação</option>
+          <option>Imprensa ou parceria</option>
+          <option>Outro assunto</option>
+        </select>
+        <p class="erro" id="e_assunto" hidden>Escolha um assunto para continuar.</p>
+      </div>
+
+      <div class="valida" id="avisoValida" hidden>
+        <b>Antes de enviar, veja qual é o seu caso.</b>
+        <p><b>Você é empresa, RH ou farmácia e quer conferir se um documento é verdadeiro?</b>
+        Você mesmo consegue, em segundos, e não precisa de nós: envie o <b>arquivo PDF original</b>
+        no <a href="https://validar.iti.gov.br/" target="_blank" rel="noopener">validador oficial do
+        governo federal</a>. O relatório mostra quem assinou, <b>a data e a hora exatas da
+        assinatura</b> e avisa se o arquivo foi alterado depois de assinado. Foto, impressão ou
+        print de tela não servem: o validador precisa do arquivo.</p>
+        <p>Por sigilo médico, a Consultaí <b>não confirma nem nega</b> a terceiros que alguém foi
+        atendido, nem em que data. Isso vale mesmo quando a intenção é boa.</p>
+        <p><b>Você é o próprio paciente</b> e quer a segunda via ou uma correção? Então siga abaixo,
+        com o seu CPF.</p>
+      </div>
+
+      <div class="frow">
+        <label for="f_nome">Nome <span class="ob">obrigatório</span></label>
+        <input autocomplete="name" id="f_nome" name="nome" type="text" placeholder="Seu nome completo" required>
+        <p class="erro" id="e_nome" hidden>Escreva o seu nome.</p>
+      </div>
+
+      <div class="frow">
+        <label for="f_email">E-mail <span class="ob">obrigatório</span></label>
+        <input autocomplete="email" id="f_email" name="email" type="email" inputmode="email" placeholder="voce@email.com" required>
+        <p class="erro" id="e_email" hidden>Confira o e-mail: é por ele que a gente responde.</p>
+      </div>
+
+      <div class="frow" id="linhaCpf">
+        <label for="f_cpf">CPF <span class="op" id="rotuloCpf">opcional</span></label>
+        <input autocomplete="off" id="f_cpf" name="cpf" type="text" inputmode="numeric" placeholder="000.000.000-00" maxlength="14">
+        <p class="ajuda" id="ajudaCpf">Só pedimos o CPF quando ele é necessário para achar o seu
+        atendimento. Para <b>validar um documento</b>, ele é obrigatório: é o que liga o documento à consulta.</p>
+        <p class="erro" id="e_cpf" hidden>Esse CPF não confere. Digite os 11 números.</p>
+      </div>
+
+      <div class="frow">
+        <label for="f_msg">Mensagem <span class="ob">obrigatório</span></label>
+        <textarea id="f_msg" name="mensagem" placeholder="Conte o que aconteceu, com o máximo de detalhe que puder." required></textarea>
+        <p class="erro" id="e_msg" hidden>Escreva a sua mensagem.</p>
+      </div>
+
+      <div class="frow">
+        <label for="f_arq">Anexo <span class="op">opcional</span></label>
+        <div class="arq">
+          <input id="f_arq" name="anexo" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg">
+          <p class="ajuda">PDF, PNG ou JPG, até 5 MB. <b>Não envie exames nem documentos médicos por aqui</b>,
+          porque e-mail não é um canal seguro para informação de saúde.</p>
+          <p class="erro" id="e_arq" hidden></p>
+        </div>
+      </div>
+
+      <input id="f_site" name="site" type="text" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn" id="f_btn" type="submit">Enviar mensagem</button>
+      <p class="lgpd">Ao enviar, você concorda que a Consultaí use estes dados apenas para responder
+      você. Veja a <a href="/privacidade">Política de privacidade</a>.</p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div class="contact">
+        <div class="w">Consultaí</div>
+        <div class="init">uma iniciativa Octa Health</div>
+        <p style="margin:10px 0 14px;max-width:280px">Consulta médica online, acessível e de verdade. Saúde sem complicação.</p>
+        <p class="octa">Octa Health – Inovação digital em saúde</p>
+        <p>CNPJ: 64.412.466/0001-87</p>
+        <p>São Paulo – SP</p>
+        <p><a class="cta-ic" href="/fale-conosco"><svg viewBox="0 0 24 24"><path d="M12 3C7 3 3 6.6 3 11c0 2.3 1.1 4.3 2.9 5.7L5 21l4.3-2.2c.85.2 1.75.3 2.7.3 5 0 9-3.6 9-8S17 3 12 3z"/></svg>Fale conosco</a></p>
+        <p><a class="cta-ic" href="tel:+5511976544002"><svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.5.6 3.6.1.4 0 .8-.3 1.1L6.6 10.8z"/></svg>(11) 97654-4002</a></p>
+        <p><a class="cta-ic" href="mailto:contato@vemconsultai.com.br"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 2v.35l8 4.9 8-4.9V6H4zm16 2.7-7.48 4.58a1 1 0 0 1-1.04 0L4 8.7V18h16V8.7z"/></svg>contato@vemconsultai.com.br</a></p>
+        <p><a class="cta-ic" href="https://www.instagram.com/vemconsultai" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.2.06 1.8.25 2.2.42.56.22.96.48 1.38.9.42.42.68.82.9 1.38.17.42.36 1 .42 2.2.06 1.3.07 1.7.07 4.9s0 3.6-.07 4.9c-.06 1.2-.25 1.8-.42 2.2a3.7 3.7 0 0 1-.9 1.38c-.42.42-.82.68-1.38.9-.42.17-1 .36-2.2.42-1.3.06-1.7.07-4.9.07s-3.6 0-4.9-.07c-1.2-.06-1.8-.25-2.2-.42a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.17-.42-.36-1-.42-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.07-4.9c.06-1.2.25-1.8.42-2.2.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.17 1-.36 2.2-.42C8.4 2.2 8.8 2.2 12 2.2zm0 1.8c-3.15 0-3.52 0-4.76.07-1.15.05-1.77.24-2.18.4-.55.22-.94.47-1.35.88-.4.4-.66.8-.87 1.35-.16.4-.36 1.03-.41 2.18C2.4 8.48 2.4 8.85 2.4 12s0 3.52.07 4.76c.05 1.15.25 1.77.4 2.18.22.55.47.94.88 1.35.4.4.8.66 1.35.87.4.16 1.03.36 2.18.41 1.24.06 1.61.07 4.76.07s3.52 0 4.76-.07c1.15-.05 1.77-.25 2.18-.4.55-.22.94-.47 1.35-.88.4-.4.66-.8.87-1.35.16-.4.36-1.03.41-2.18.06-1.24.07-1.61.07-4.76s0-3.52-.07-4.76c-.05-1.15-.25-1.77-.4-2.18a2 2 0 0 0-.88-1.35 2 2 0 0 0-1.35-.87c-.4-.16-1.03-.36-2.18-.41C15.52 4 15.15 4 12 4zm0 3.1a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8zm0 1.8a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2zm5.1-2.94a1.14 1.14 0 1 1 0 2.28 1.14 1.14 0 0 1 0-2.28z"/></svg>@vemconsultai</a></p>
+      </div>
+      <div>
+        <h2>Serviços</h2>
+        <a class="lk" href="/consulta-medica-online">Consulta médica online</a>
+        <a class="lk" href="/atestado-medico-online">Atestado médico online</a>
+        <a class="lk" href="/consulta-medica-online#receita">Receita digital</a>
+        <a class="lk" href="/consulta-medica-online#exames">Pedido de exames</a>
+        <a class="lk" href="/agendamento">Agendar consulta</a>
+      </div>
+      <div>
+        <h2>A Consultaí</h2>
+        <a class="lk" href="/sobre">Sobre nós</a>
+        <a class="lk" href="/blog">Blog</a>
+        <a class="lk" href="/#como-funciona">Como funciona</a>
+        <a class="lk" href="/#faq">Perguntas frequentes</a>
+        <a class="lk" href="/atestado-medico-online#validade">Validade do atestado</a>
+        <a class="lk" href="/trabalhe-conosco">Trabalhe conosco</a>
+      </div>
+      <div>
+        <h2>Legal</h2>
+        <a class="lk" href="/termos">Termos de uso</a>
+        <a class="lk" href="/privacidade">Política de privacidade</a>
+        <a class="lk" href="/privacidade#lgpd">Proteção de dados (LGPD)</a>
+      </div>
+    </div>
+    <div class="legal">
+      Responsável técnico: Dr. João Pedro Vieira do Prado, Médico, diretor técnico — CRM-SP 281.239. CNPJ 64.412.466/0001-87 · CRM-PJ 1043447/SP.<br>
+      Telemedicina realizada conforme a Resolução CFM nº 2.314/2022. Documentos médicos emitidos conforme a Resolução CFM nº 2.381/2024, com assinatura digital ICP-Brasil. A emissão de receita, atestado ou pedido de exame depende de avaliação médica — não comercializamos documentos.<br>
+      Este serviço não substitui atendimento de urgência ou emergência. Em caso de emergência, procure um pronto-socorro ou ligue 192 (SAMU).<br>
+      © 2026 Octa Health. Todos os direitos reservados.
+    </div>
+  </div>
+</footer>
+
+<a class="wa" href="https://wa.me/5511976544002?text=Ol%C3%A1%21%20Quero%20saber%20mais%20sobre%20a%20consulta%20m%C3%A9dica%20online%20da%20Consulta%C3%AD." target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+<script>
+/* ===== FALE CONOSCO =====                                   (30/11/2026)
+
+   Tres coisas acontecem aqui: o CPF vira obrigatorio nos assuntos que
+   precisam identificar a pessoa, o CPF e conferido pelos digitos
+   verificadores, e o anexo e lido e mandado junto.
+
+   O CPF tambem e conferido NO SERVIDOR. O que e feito aqui serve para avisar
+   a pessoa na hora, nao para proteger nada: qualquer um pode desligar o
+   JavaScript. */
+(function () {
+  var MAX_ANEXO = 5 * 1024 * 1024;               // 5 MB
+  var TIPOS = ['application/pdf', 'image/png', 'image/jpeg'];
+
+  var form = document.getElementById('faleForm');
+  var sel = document.getElementById('f_assunto');
+  var cpf = document.getElementById('f_cpf');
+  var linhaCpf = document.getElementById('linhaCpf');
+  var rotulo = document.getElementById('rotuloCpf');
+  var aviso = document.getElementById('avisoValida');
+  var arq = document.getElementById('f_arq');
+  if (!form) return;
+
+  /* ---------------------------------------------------- CPF: a conta
+     Os dois ultimos digitos do CPF sao calculados a partir dos nove
+     primeiros. A conta e esta, e e a mesma que a Receita usa. Sequencias
+     iguais (111.111.111-11) passam na conta e por isso sao barradas a mao. */
+  function cpfValido(v) {
+    var s = String(v || '').replace(/\D/g, '');
+    if (s.length !== 11) return false;
+    if (/^(\d)\1{10}$/.test(s)) return false;
+    var i, soma, resto;
+    soma = 0;
+    for (i = 0; i < 9; i++) soma += parseInt(s.charAt(i), 10) * (10 - i);
+    resto = (soma * 10) % 11;
+    if (resto === 10) resto = 0;
+    if (resto !== parseInt(s.charAt(9), 10)) return false;
+    soma = 0;
+    for (i = 0; i < 10; i++) soma += parseInt(s.charAt(i), 10) * (11 - i);
+    resto = (soma * 10) % 11;
+    if (resto === 10) resto = 0;
+    return resto === parseInt(s.charAt(10), 10);
+  }
+
+  function mascara(v) {
+    var s = String(v || '').replace(/\D/g, '').slice(0, 11);
+    if (s.length > 9) return s.slice(0, 3) + '.' + s.slice(3, 6) + '.' + s.slice(6, 9) + '-' + s.slice(9);
+    if (s.length > 6) return s.slice(0, 3) + '.' + s.slice(3, 6) + '.' + s.slice(6);
+    if (s.length > 3) return s.slice(0, 3) + '.' + s.slice(3);
+    return s;
+  }
+  if (cpf) cpf.addEventListener('input', function () { cpf.value = mascara(cpf.value); });
+
+  /* --------------------------------------- o assunto manda no resto */
+  function precisaCpf() {
+    var o = sel.options[sel.selectedIndex];
+    return !!(o && o.getAttribute('data-cpf') === '1');
+  }
+  function ajustar() {
+    var p = precisaCpf();
+    cpf.required = p;
+    rotulo.textContent = p ? 'obrigatório' : 'opcional';
+    rotulo.className = p ? 'ob' : 'op';
+    linhaCpf.className = p ? 'frow pede-cpf' : 'frow';
+    var o = sel.options[sel.selectedIndex];
+    aviso.hidden = !(o && o.text.indexOf('Validar um documento') === 0);
+  }
+  sel.addEventListener('change', ajustar);
+  ajustar();
+
+  /* ------------------------------------------------------- os erros
+     A mensagem aparece embaixo do campo e o campo recebe aria-invalid, que e
+     o que o leitor de tela anuncia. So validamos no envio: corrigir alguem
+     enquanto a pessoa ainda esta digitando e irritante. */
+  function erro(idCampo, idErro, mostrar, texto) {
+    var c = document.getElementById(idCampo), e = document.getElementById(idErro);
+    if (texto && e) e.textContent = texto;
+    if (e) e.hidden = !mostrar;
+    if (c) {
+      if (mostrar) c.setAttribute('aria-invalid', 'true');
+      else c.removeAttribute('aria-invalid');
+    }
+    return mostrar;
+  }
+
+  function lerArquivo(f) {
+    return new Promise(function (ok, falha) {
+      var r = new FileReader();
+      r.onload = function () { ok(String(r.result).split(',')[1] || ''); };
+      r.onerror = function () { falha(new Error('não consegui ler o arquivo')); };
+      r.readAsDataURL(f);
+    });
+  }
+
+  window.enviarFale = async function (ev) {
+    ev.preventDefault();
+    var v = function (id) { return (document.getElementById(id).value || '').trim(); };
+    var ruim = false;
+
+    ruim = erro('f_assunto', 'e_assunto', !v('f_assunto')) || ruim;
+    ruim = erro('f_nome', 'e_nome', v('f_nome').length < 2) || ruim;
+    ruim = erro('f_email', 'e_email', !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('f_email'))) || ruim;
+    ruim = erro('f_msg', 'e_msg', v('f_msg').length < 5) || ruim;
+
+    var temCpf = v('f_cpf').length > 0;
+    var precisa = precisaCpf();
+    ruim = erro('f_cpf', 'e_cpf',
+      (precisa && !cpfValido(v('f_cpf'))) || (temCpf && !cpfValido(v('f_cpf'))),
+      precisa && !temCpf ? 'Para este assunto o CPF é obrigatório.' : 'Esse CPF não confere. Digite os 11 números.'
+    ) || ruim;
+
+    var anexo = null;
+    var f = arq && arq.files && arq.files[0];
+    if (f) {
+      if (f.size > MAX_ANEXO) {
+        ruim = erro('f_arq', 'e_arq', true, 'O arquivo tem ' + (f.size / 1048576).toFixed(1) + ' MB. O limite é 5 MB.') || ruim;
+      } else if (TIPOS.indexOf(f.type) < 0) {
+        ruim = erro('f_arq', 'e_arq', true, 'Só aceitamos PDF, PNG ou JPG.') || ruim;
+      } else {
+        erro('f_arq', 'e_arq', false);
+      }
+    } else {
+      erro('f_arq', 'e_arq', false);
+    }
+
+    if (ruim) {
+      var primeiro = form.querySelector('[aria-invalid="true"]');
+      if (primeiro) { primeiro.focus(); primeiro.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      return false;
+    }
+
+    var btn = document.getElementById('f_btn');
+    btn.disabled = true; btn.textContent = 'Enviando…';
+    try {
+      if (f) anexo = { nome: f.name.slice(0, 120), tipo: f.type, conteudo: await lerArquivo(f) };
+      var dados = {
+        origem: 'fale-conosco',
+        assunto: v('f_assunto'), nome: v('f_nome'), email: v('f_email'),
+        cpf: v('f_cpf'), mensagem: v('f_msg'), site: v('f_site'), anexo: anexo,
+      };
+      var r = await fetch('/api/contato', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados),
+      });
+      var j = await r.json();
+      if (!r.ok || !j.ok) throw new Error(j.erro || 'erro');
+      form.innerHTML = '<div class="ok"><div class="ic">✅</div>' +
+        '<h2>Mensagem enviada!</h2><p>Recebemos o seu contato e vamos responder no e-mail que você ' +
+        'informou, em até 1 dia útil. Obrigado!</p></div>';
+      form.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'Enviar mensagem';
+      erro('f_arq', 'e_arq', true,
+        'Não consegui enviar agora. Tente de novo em instantes, ou escreva para contato@vemconsultai.com.br.');
+    }
+    return false;
+  };
+})();
+</script>
+<script>
+/* Menu mobile (hambúrguer).
+   REESCRITO EM 03/08/2026 e AJUSTADO no mesmo dia.
+
+   Historico curto, para nao se repetir:
+   1) A primeira versao so fechava no X. Quem tocava em "Duvidas", um link de
+      ancora, via o menu continuar cobrindo a tela.
+   2) A segunda versao consertou isso, mas eu acrescentei
+      document.documentElement.style.overflow = 'hidden', que trava a rolagem
+      na raiz da pagina. No Safari do iPhone isso briga com o .menu, que e
+      position:fixed com height:calc(100vh - 68px), e prende a pagina. Tirado.
+      Nao volta. Se precisar travar rolagem, so no body e dentro de try.
+   3) Tambem usei nav.classList.toggle('open', aberto), a forma com DOIS
+      argumentos. WebKit antigo lanca TypeError e a funcao inteira morre, ou
+      seja, o menu nao abre. Trocado por add() e remove().
+   4) Eu tinha tirado o "fechar ao tocar fora" alegando que nao existia fora.
+      ERREI: medi um unico ponto, (20,600), que calhou de cair em cima de um
+      link. Medindo de verdade, sobra painel vazio abaixo do ultimo link:
+          iPhone SE 55px · iPhone 13 151px · Pixel 7 326px · iPad Mini 511px
+      Mais a faixa de 69px do cabecalho, que fica acima do painel.
+      Entao "fora" existe e e onde o dedo cai naturalmente. Voltou.
+
+   COMO O "FORA" FOI FEITO, e por que nao e um listener no document:
+   no Safari do iPhone, clique em elemento nao interativo muitas vezes nao
+   chega ate o document. Por isso os ouvintes ficam PRESOS NO PROPRIO
+   elemento tocado: um no painel do menu, outro no cabecalho. E, enquanto o
+   menu esta aberto, o painel recebe cursor:pointer, que e o truque que faz o
+   WebKit tratar a area como clicavel. So no celular, e desfeito ao fechar.
+
+   O botao de abrir e fechar e registrado ANTES de tudo. O resto vai dentro de
+   um try. Se qualquer coisa falhar, o menu continua abrindo e fechando. */
+(function(){
+  var botoes = document.querySelectorAll('.hamburger');
+  for (var i = 0; i < botoes.length; i++) {
+    (function(h){
+      var nav = h.closest ? h.closest('.nav') : null;
+      if (!nav) {
+        nav = h.parentNode;
+        while (nav && !(nav.classList && nav.classList.contains('nav'))) nav = nav.parentNode;
+      }
+      if (!nav) return;
+      var menu = nav.querySelector('.menu');
+
+      /* so vale como "celular" quando o hamburguer esta na tela */
+      function ehCelular(){
+        try { return getComputedStyle(h).display !== 'none'; } catch (e) { return false; }
+      }
+      function abrir(){
+        nav.classList.add('open');
+        h.setAttribute('aria-expanded', 'true');
+        if (menu && ehCelular()) menu.style.cursor = 'pointer';
+      }
+      function fechar(){
+        nav.classList.remove('open');
+        h.setAttribute('aria-expanded', 'false');
+        if (menu) menu.style.cursor = '';
+      }
+
+      /* o essencial vem primeiro, para nunca depender do resto */
+      h.addEventListener('click', function(){
+        if (nav.classList.contains('open')) fechar(); else abrir();
+      });
+
+      try {
+        if (menu) {
+          /* qualquer link fecha, inclusive os de ancora da propria pagina */
+          var links = menu.getElementsByTagName('a');
+          for (var j = 0; j < links.length; j++) {
+            links[j].addEventListener('click', fechar);
+          }
+          /* toque no fundo do painel, fora dos links */
+          menu.addEventListener('click', function(e){
+            if (e.target === menu) fechar();
+          });
+        }
+
+        /* toque na faixa do cabecalho, que fica acima do painel */
+        var cab = h.closest ? h.closest('header') : null;
+        if (cab) {
+          cab.addEventListener('click', function(e){
+            if (!nav.classList.contains('open')) return;
+            if (menu && menu.contains(e.target)) return;
+            if (h === e.target || h.contains(e.target)) return;
+            var alvo = e.target;
+            while (alvo && alvo !== cab) {
+              if (alvo.tagName === 'A') return; /* o logo navega sozinho */
+              alvo = alvo.parentNode;
+            }
+            fechar();
+          });
+        }
+
+        document.addEventListener('keydown', function(e){
+          if (e.keyCode === 27 || e.key === 'Escape') fechar();
+        });
+      } catch (err) { /* silencio: o menu ja funciona sem isso */ }
+    })(botoes[i]);
+  }
+})();
+</script>
+<script>
+/* ===== BOTAO INTELIGENTE DA BARRA DO TOPO (em TODAS as paginas) =====
+   Regra: enquanto houver outra porta de entrada visivel no alto da pagina, o
+   botao da barra fica branco, para nao ter dois laranjas competindo na mesma
+   tela. Quando essa porta sai de vista, o botao acende.
+   O alvo e, nesta ordem: o bloco de botoes do banner (so a home tem), senao o
+   botao dentro do banner, senao o proprio banner. Assim a home continua se
+   comportando exatamente como antes e as outras paginas passam a acompanhar.
+   Ate 05/08/2026 isso existia SO na home, e foi o Dr. Joao quem notou a
+   diferenca navegando no computador.
+   A regra de cor mora no style.css, dentro de @media(min-width:1001px), entao
+   no celular e no celular deitado nao produz efeito nenhum: la o botao vive
+   dentro do menu hamburguer. Sem IntersectionObserver, o botao fica branco
+   como sempre foi e nada quebra. */
+(function(){
+  if(!('IntersectionObserver' in window)) return;
+  var hero = document.querySelector('.hero');
+  if(!hero) return;
+  var alvo = hero.querySelector('.cta-row') || hero.querySelector('.btn') || hero;
+  var obs = new IntersectionObserver(function(entradas){
+    entradas.forEach(function(e){
+      /* add/remove explicitos: a forma toggle(nome, condicao), com dois
+         argumentos, lanca erro em WebKit antigo (o motor do Safari). */
+      if (e.isIntersecting) document.body.classList.remove('rolou');
+      else document.body.classList.add('rolou');
+    });
+  }, {threshold: 0});
+  obs.observe(alvo);
+})();
+</script>
+</body>
+</html>
