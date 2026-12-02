@@ -212,7 +212,9 @@ a.canal:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:0 1
         <label for="f_cpf">CPF <span class="op" id="rotuloCpf">opcional</span></label>
         <input autocomplete="off" id="f_cpf" name="cpf" type="text" inputmode="numeric" placeholder="000.000.000-00" maxlength="14">
         <p class="ajuda" id="ajudaCpf">Só pedimos o CPF quando ele é necessário para achar o seu
-        atendimento. Para <b>validar um documento</b>, ele é obrigatório: é o que liga o documento à consulta.</p>
+        atendimento. Para <b>validar um documento</b>, ele é obrigatório: é o que liga o documento à consulta.
+        Conferimos os dois dígitos finais do número, a mesma conta que a Receita usa; não
+        consultamos nenhum cadastro.</p>
         <p class="erro" id="e_cpf" hidden>Esse CPF não confere. Digite os 11 números.</p>
       </div>
 
@@ -302,6 +304,19 @@ a.canal:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:0 1
    a pessoa na hora, nao para proteger nada: qualquer um pode desligar o
    JavaScript. */
 (function () {
+  /* Rede de seguranca, antes de qualquer outra coisa.          (02/12/2026)
+     O formulario chama enviarFale no onsubmit. Se por qualquer motivo o
+     resto deste script nao rodar, o navegador nao acharia a funcao, o
+     onsubmit daria erro e o formulario seria enviado do jeito antigo do
+     HTML, sem passar por conferencia nenhuma. Esta versao minima e
+     definida primeiro e e substituida pela de verdade la embaixo. */
+  window.enviarFale = function (ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    alert('Alguma coisa nao carregou direito nesta pagina. Recarregue e tente de '
+        + 'novo, ou escreva para contato@vemconsultai.com.br.');
+    return false;
+  };
+
   var MAX_ANEXO = 5 * 1024 * 1024;               // 5 MB
   var TIPOS = ['application/pdf', 'image/png', 'image/jpeg'];
 
@@ -342,7 +357,23 @@ a.canal:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:0 1
     if (s.length > 3) return s.slice(0, 3) + '.' + s.slice(3);
     return s;
   }
-  if (cpf) cpf.addEventListener('input', function () { cpf.value = mascara(cpf.value); });
+  /* Enquanto a pessoa digita, so arrumamos os pontos: reclamar no meio da
+     digitacao faz o erro aparecer antes de o numero estar inteiro. A conta
+     e feita quando ela SAI do campo, e de novo no envio.       (02/12/2026)
+
+     Antes a conta so acontecia no envio. Quando varios campos estavam
+     errados ao mesmo tempo, a pagina rolava ate o primeiro deles e o aviso
+     do CPF ficava 808 px abaixo, fora de uma tela de 664 px: dava a
+     impressao de que o CPF falso tinha passado. */
+  if (cpf) {
+    cpf.addEventListener('input', function () {
+      cpf.value = mascara(cpf.value);
+      if (cpf.getAttribute('aria-invalid') === 'true' && cpfValido(cpf.value)) {
+        erro('f_cpf', 'e_cpf', false);
+      }
+    });
+    cpf.addEventListener('blur', function () { conferirCpf(false); });
+  }
 
   /* --------------------------------------- o assunto manda no resto */
   function precisaCpf() {
@@ -357,6 +388,10 @@ a.canal:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:0 1
     linhaCpf.className = p ? 'frow pede-cpf' : 'frow';
     var o = sel.options[sel.selectedIndex];
     aviso.hidden = !(o && o.text.indexOf('Validar um documento') === 0);
+    // se ja houver um aviso de CPF na tela, ele e reavaliado: o mesmo campo
+    // vazio pode estar certo num assunto e errado no outro
+    var e = document.getElementById('e_cpf');
+    if (e && !e.hidden) conferirCpf(false);
   }
   sel.addEventListener('change', ajustar);
   ajustar();
@@ -374,6 +409,21 @@ a.canal:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:0 1
       else c.removeAttribute('aria-invalid');
     }
     return mostrar;
+  }
+
+  /* A conferencia do CPF mora aqui, num lugar so, e e chamada de dois
+     lugares: quando a pessoa sai do campo e quando ela envia.
+       - campo vazio: so reclama no envio, e so se o assunto exigir CPF
+       - campo preenchido: a conta dos digitos vale sempre, mesmo quando o
+         CPF e opcional, porque CPF errado nao ajuda ninguem */
+  function conferirCpf(noEnvio) {
+    var valor = (cpf.value || '').trim();
+    if (!valor) {
+      return erro('f_cpf', 'e_cpf', !!(noEnvio && precisaCpf()),
+                  'Para este assunto o CPF é obrigatório.');
+    }
+    return erro('f_cpf', 'e_cpf', !cpfValido(valor),
+                'Esse CPF não confere. Confira os 11 números.');
   }
 
   function lerArquivo(f) {
@@ -395,12 +445,7 @@ a.canal:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:0 1
     ruim = erro('f_email', 'e_email', !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('f_email'))) || ruim;
     ruim = erro('f_msg', 'e_msg', v('f_msg').length < 5) || ruim;
 
-    var temCpf = v('f_cpf').length > 0;
-    var precisa = precisaCpf();
-    ruim = erro('f_cpf', 'e_cpf',
-      (precisa && !cpfValido(v('f_cpf'))) || (temCpf && !cpfValido(v('f_cpf'))),
-      precisa && !temCpf ? 'Para este assunto o CPF é obrigatório.' : 'Esse CPF não confere. Digite os 11 números.'
-    ) || ruim;
+    ruim = conferirCpf(true) || ruim;
 
     var anexo = null;
     var f = arq && arq.files && arq.files[0];
