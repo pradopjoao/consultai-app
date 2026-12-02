@@ -118,6 +118,15 @@ fbq('init','1369928625011386');fbq('track','PageView');
   .req{color:var(--coral);font-weight:800}
   .form input,.form select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:15px}
   .form input:focus{outline:none;border-color:var(--teal)}
+  /* Aviso embaixo do campo, no lugar do pop-up.               (02/12/2026)
+     O pop-up mostrava um erro por vez, longe do campo, e sumia no primeiro
+     toque. Aqui o aviso fica ao lado do problema e o campo muda de cor. */
+  .form .erro{margin:5px 0 0;font-size:12.5px;font-weight:700;color:#9A2A12;line-height:1.45}
+  .form .dica{margin:5px 0 0;font-size:12.5px;color:#5C7178;line-height:1.45}
+  .form .dica b{color:#0F6B63}
+  .form .dica button{background:none;border:0;padding:0;margin-left:4px;font:inherit;
+    font-weight:800;color:#0F6B63;text-decoration:underline;cursor:pointer}
+  .form input[aria-invalid="true"],.form select[aria-invalid="true"]{border-color:#C96F56;background:#FFF8F6}
   .bar{position:absolute;left:0;right:0;bottom:0;padding:14px 16px;background:linear-gradient(0deg,var(--soft) 70%,transparent)}
   .btn{width:100%;background:var(--teal-deep);color:#fff;border:none;padding:16px;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer}
   .btn:disabled{opacity:.5}
@@ -235,6 +244,115 @@ function cpfValido(cpf){
   s=0; for(let i=0;i<10;i++) s+=(+cpf[i])*(11-i);
   let d2=(s*10)%11; if(d2===10) d2=0; return d2===+cpf[10];
 }
+/* ====================================================================
+   CONFERENCIA DO CADASTRO                                  (02/12/2026)
+   Antes era uma fila de alert(): um erro por vez, num pop-up longe do
+   campo. Agora o aviso aparece embaixo do campo, o campo fica vermelho, e
+   a conferencia roda quando a pessoa SAI do campo, nao so no envio.
+   Nada disso protege o servidor: e so para avisar a pessoa na hora. O
+   /api/checkout confere CPF e e-mail de novo, do lado de la.
+   ==================================================================== */
+/* E-mail. Nao da para saber daqui se um endereco existe: so o dono do
+   servidor de destino sabe isso. O que da para fazer e conferir o formato
+   e avisar quando o dominio parece escorregao de dedo. A sugestao NAO
+   trava: se a pessoa insistir no que digitou, ela passa. */
+const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function emailValido(v){ return EMAIL_RE.test(String(v||'').trim()); }
+const DOMINIOS_REAIS=['gmail.com','hotmail.com','hotmail.com.br','outlook.com','outlook.com.br',
+  'yahoo.com','yahoo.com.br','ymail.com','icloud.com','me.com','live.com','msn.com','email.com',
+  'bol.com.br','uol.com.br','terra.com.br','ig.com.br','globo.com','globomail.com','r7.com',
+  'oi.com.br','protonmail.com','proton.me','zipmail.com.br'];
+/* distancia de edicao: quantas letras separam duas palavras */
+function distLetras(a,b){
+  const m=a.length,n=b.length; if(Math.abs(m-n)>2) return 9;
+  let ant=[],atual=[];
+  for(let j=0;j<=n;j++) ant[j]=j;
+  for(let i=1;i<=m;i++){
+    atual=[i];
+    for(let j=1;j<=n;j++) atual[j]=Math.min(ant[j]+1,atual[j-1]+1,ant[j-1]+(a[i-1]===b[j-1]?0:1));
+    ant=atual;
+  }
+  return ant[n];
+}
+function sugerirEmail(v){
+  const s=String(v||'').trim().toLowerCase(), at=s.lastIndexOf('@');
+  if(at<1) return '';
+  const dom=s.slice(at+1);
+  if(!dom||DOMINIOS_REAIS.indexOf(dom)>-1) return '';   // dominio conhecido: nao palpita
+  let melhor='',menor=3;
+  for(const d of DOMINIOS_REAIS){ const k=distLetras(dom,d); if(k<menor){menor=k;melhor=d;} }
+  return melhor ? s.slice(0,at+1)+melhor : '';
+}
+/* data que existe mesmo no calendario: 31/02 e 01/01/2030 nao existem */
+function nascValida(txt){
+  const p=String(txt||'').trim().split('/');
+  if(p.length!==3||p[2].length!==4) return false;
+  const d=+p[0],m=+p[1],a=+p[2];
+  if(!(m>=1&&m<=12)||!(d>=1&&d<=31)||!(a>=1900)) return false;
+  const dt=new Date(a,m-1,d);
+  if(dt.getFullYear()!==a||dt.getMonth()!==m-1||dt.getDate()!==d) return false;
+  const hj=new Date(); hj.setHours(0,0,0,0);
+  if(dt>hj) return false;
+  return a>=hj.getFullYear()-120;
+}
+/* liga e desliga o aviso de um campo */
+function aviso(idCampo,idErro,mostrar,texto){
+  const c=document.getElementById(idCampo), e=document.getElementById(idErro);
+  if(e){ if(texto) e.textContent=texto; e.hidden=!mostrar; }
+  if(c){ if(mostrar) c.setAttribute('aria-invalid','true'); else c.removeAttribute('aria-invalid'); }
+  return !!mostrar;
+}
+/* Cada campo tem a sua conferencia, usada em dois momentos: ao sair do
+   campo (env=0) e no envio (env=1). A diferenca e o campo vazio: sair de
+   um campo sem ter escrito nada nao e erro ainda, enviar sem escrever e. */
+function confNome(env){ const v=document.getElementById('f_nome').value.trim();
+  if(!v) return aviso('f_nome','e_nome',!!env,'Escreva o seu nome completo.');
+  return aviso('f_nome','e_nome',v.length<2,'Escreva o seu nome completo.'); }
+function confCpf(env){ const v=document.getElementById('f_cpf').value;
+  if(!soDigitos(v)) return aviso('f_cpf','e_cpf',!!env,'Informe o seu CPF.');
+  return aviso('f_cpf','e_cpf',!cpfValido(v),'Esse CPF não confere. Confira os 11 números.'); }
+function confTel(env){ const d=soDigitos(document.getElementById('f_tel').value);
+  if(!d) return aviso('f_tel','e_tel',!!env,'Informe o seu celular com DDD.');
+  return aviso('f_tel','e_tel',d.length<10||d.length>11,'Confira o celular: são 11 números com o DDD.'); }
+function confEmail(env){
+  const campo=document.getElementById('f_email'), dica=document.getElementById('d_email');
+  const v=campo.value.trim();
+  if(dica){ dica.hidden=true; dica.textContent=''; }
+  if(!v) return aviso('f_email','e_email',!!env,'Informe o seu e-mail: é por ele que a confirmação chega.');
+  if(!emailValido(v)) return aviso('f_email','e_email',true,'Confira o e-mail: falta alguma coisa no endereço.');
+  aviso('f_email','e_email',false);
+  const s=sugerirEmail(v);
+  if(s&&dica){
+    dica.hidden=false;
+    dica.appendChild(document.createTextNode('Você quis dizer '));
+    const b=document.createElement('b'); b.textContent=s; dica.appendChild(b);
+    dica.appendChild(document.createTextNode('?'));
+    const bt=document.createElement('button'); bt.type='button'; bt.textContent='usar este';
+    bt.onclick=function(){ campo.value=s; dica.hidden=true; dica.textContent=''; };
+    dica.appendChild(bt);
+  }
+  return false;   // sugestao avisa, nao trava
+}
+function confNasc(env){ const v=document.getElementById('f_nasc').value.trim();
+  if(!v) return aviso('f_nasc','e_nasc',!!env,'Informe a data de nascimento.');
+  return aviso('f_nasc','e_nasc',!nascValida(v),'Essa data não existe. Use dd/mm/aaaa.'); }
+function confSexo(env){
+  return aviso('f_sexo','e_sexo',!!env&&!document.getElementById('f_sexo').value,'Selecione uma opção.'); }
+function ligarConferencias(){
+  const pares=[['f_nome',confNome],['f_cpf',confCpf],['f_tel',confTel],
+               ['f_email',confEmail],['f_nasc',confNasc]];
+  pares.forEach(function(par){
+    const el=document.getElementById(par[0]); if(!el) return;
+    el.addEventListener('blur',function(){ par[1](0); });
+    // enquanto digita, so mexe se JA houver um aviso na tela: assim o erro
+    // some no instante em que a pessoa acerta, sem reclamar no meio
+    el.addEventListener('input',function(){
+      if(el.getAttribute('aria-invalid')==='true') par[1](0);
+    });
+  });
+  const sx=document.getElementById('f_sexo');
+  if(sx) sx.addEventListener('change',function(){ confSexo(0); });
+}
 function rotulo(iso){const [y,m,d]=iso.split('-').map(Number);const dt=new Date(y,m-1,d);return DIAS[dt.getDay()]+' '+String(d).padStart(2,'0')+'/'+String(m).padStart(2,'0');}
 async function api(path,opts){
   const r=await fetch(API+path,opts);
@@ -345,12 +463,12 @@ function formCadastro(pre){
   bot('Agora seus dados para o cadastro:');
   const f=document.createElement('div');f.className='form';
   f.innerHTML=`
-    <div><label>Nome completo <span class="req">*</span></label><input id="f_nome" placeholder="Seu nome"></div>
-    <div><label>CPF <span class="req">*</span></label><input id="f_cpf" inputmode="numeric" placeholder="000.000.000-00" oninput="this.value=maskCPF(this.value)"></div>
-    <div><label>Celular (WhatsApp) <span class="req">*</span></label><input id="f_tel" inputmode="numeric" placeholder="(11) 90000-0000" oninput="this.value=maskTel(this.value)"></div>
-    <div><label>E-mail <span class="req">*</span></label><input id="f_email" type="email" placeholder="voce@email.com"></div>
-    <div><label>Data de nascimento <span class="req">*</span></label><input id="f_nasc" inputmode="numeric" placeholder="dd/mm/aaaa" oninput="this.value=maskData(this.value)"></div>
-    <div><label>Sexo <span class="req">*</span></label><select id="f_sexo"><option value="">Selecione</option><option value="F">Feminino</option><option value="M">Masculino</option></select></div>`;
+    <div><label>Nome completo <span class="req">*</span></label><input id="f_nome" autocomplete="name" placeholder="Seu nome"><p class="erro" id="e_nome" hidden></p></div>
+    <div><label>CPF <span class="req">*</span></label><input id="f_cpf" inputmode="numeric" placeholder="000.000.000-00" oninput="this.value=maskCPF(this.value)"><p class="erro" id="e_cpf" hidden></p></div>
+    <div><label>Celular (WhatsApp) <span class="req">*</span></label><input id="f_tel" inputmode="numeric" placeholder="(11) 90000-0000" oninput="this.value=maskTel(this.value)"><p class="erro" id="e_tel" hidden></p></div>
+    <div><label>E-mail <span class="req">*</span></label><input id="f_email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="voce@email.com"><p class="erro" id="e_email" hidden></p><p class="dica" id="d_email" hidden></p></div>
+    <div><label>Data de nascimento <span class="req">*</span></label><input id="f_nasc" inputmode="numeric" placeholder="dd/mm/aaaa" oninput="this.value=maskData(this.value)"><p class="erro" id="e_nasc" hidden></p></div>
+    <div><label>Sexo <span class="req">*</span></label><select id="f_sexo"><option value="">Selecione</option><option value="F">Feminino</option><option value="M">Masculino</option></select><p class="erro" id="e_sexo" hidden></p></div>`;
   chat.appendChild(f);scroll();
   const consent=document.createElement('div');consent.className='foot';consent.style.cssText='text-align:left;padding:2px 4px 0;line-height:1.5';
   consent.innerHTML='🔒 Seus dados são usados apenas para o seu atendimento. Ao continuar, você concorda com a <a href="/privacidade" target="_blank" style="color:var(--teal);font-weight:700;text-decoration:none">Política de Privacidade</a>.';
@@ -362,6 +480,7 @@ function formCadastro(pre){
   if(pre.email) document.getElementById('f_email').value=pre.email;
   if(pre.dataNascimento){const pd=String(pre.dataNascimento).split('-');if(pd.length===3)document.getElementById('f_nasc').value=pd[2]+'/'+pd[1]+'/'+pd[0];}
   if(pre.sexo) document.getElementById('f_sexo').value=pre.sexo;
+  ligarConferencias();
   clearBar();
   const btn=document.createElement('button');btn.className='btn';btn.textContent='Continuar para pagamento';
   btn.onclick=()=>{
@@ -370,12 +489,14 @@ function formCadastro(pre){
     const cpfDig=soDigitos(g('f_cpf')); const telDig=soDigitos(g('f_tel'));
     const p={nome:g('f_nome'),cpf:g('f_cpf'),telefone:g('f_tel'),email:g('f_email'),
       dataNascimento:(a&&m&&a.length===4)?`${a}-${m.padStart(2,'0')}-${d.padStart(2,'0')}`:'',sexo:g('f_sexo')};
-    if(!p.nome){ alert('Informe seu nome completo.'); return; }
-    if(!cpfValido(cpfDig)){ alert('Informe um CPF válido.'); return; }
-    if(telDig.length<10){ alert('Informe um celular válido com DDD.'); return; }
-    if(!/^\S+@\S+\.\S+$/.test(p.email)){ alert('Informe um e-mail válido.'); return; }
-    if(!p.dataNascimento){ alert('Informe a data de nascimento no formato dd/mm/aaaa.'); return; }
-    if(!p.sexo){ alert('Selecione uma opção no campo Sexo.'); return; }
+    /* Todos os campos sao conferidos de uma vez, e nao um por vez: assim a
+       pessoa ve tudo o que falta numa olhada so.              (02/12/2026) */
+    const ruins=[confNome(1),confCpf(1),confTel(1),confEmail(1),confNasc(1),confSexo(1)];
+    if(ruins.some(Boolean)){
+      const primeiro=document.querySelector('.form [aria-invalid="true"]');
+      if(primeiro){ primeiro.focus(); primeiro.scrollIntoView({block:'center',behavior:'smooth'}); }
+      return;
+    }
     salvarPaciente(p);
     state.paciente=p;me(p.nome);clearBar();payment();
   };
