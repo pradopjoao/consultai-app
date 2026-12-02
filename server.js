@@ -15,6 +15,13 @@ const path = require('path');
 const crypto = require('crypto');
 const fs = require('fs');   // só para gravar as marcações da recuperação de Pix
 const app = express();
+/* O /api/contato recebe anexo, entao precisa de um corpo maior que o padrao.
+   ISTO PRECISA VIR ANTES do express.json() geral: o primeiro que casar com a
+   rota e que analisa o corpo, e o de baixo so veria um corpo ja consumido.
+   A conta do limite: 5 MB de arquivo viram cerca de 6,7 MB em base64, mais o
+   resto do formulario. 8 MB cobre com folga, e o limite do e-mail inteiro na
+   Brevo e 20 MB.                                            (30/11/2026) */
+app.use('/api/contato', express.json({ limit: '8mb' }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 /* CORS + headers de segurança.
@@ -685,7 +692,7 @@ function registrarLembreteErro(motivo) {
 }
 
 /* --------- E-mails via Brevo (API HTTPS — o Render bloqueia SMTP) -------- */
-async function enviarEmail(para, assunto, html, replyTo) {
+async function enviarEmail(para, assunto, html, replyTo, anexos) {
   if (!BREVO_API_KEY || !NOTIF_EMAIL_FROM) {
     console.log('[email] não configurado (defina BREVO_API_KEY e NOTIF_EMAIL_FROM)');
     registrarEmailFalha('não configurado (BREVO_API_KEY ou NOTIF_EMAIL_FROM vazia)');
@@ -701,6 +708,9 @@ async function enviarEmail(para, assunto, html, replyTo) {
     textContent: htmlParaTexto(html),   // ver htmlParaTexto acima: tira a penalidade MIME_HTML_ONLY
   };
   if (replyTo) corpo.replyTo = { email: replyTo }; // "responder" vai direto pra quem escreveu
+  /* Anexo, quando houver. A Brevo espera uma lista com o nome do arquivo e o
+     conteudo em base64. Quem chama ja conferiu tipo e tamanho. */
+  if (anexos && anexos.length) corpo.attachment = anexos;
   try {
     const r = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
@@ -739,6 +749,29 @@ function dataBR(iso) { const [y, m, d] = String(iso).split('-'); return d + '/' 
    depois do "?de=". Só passa o que tem cara de endereço de artigo nosso:
    letras minúsculas, números e hífen, de 3 a 80 caracteres. Qualquer outra
    coisa é tratada como se não tivesse origem nenhuma. */
+/* Confere o CPF pelos digitos verificadores, a mesma conta da Receita.
+   Os dois ultimos numeros saem dos nove primeiros, entao CPF digitado errado
+   ou inventado nao passa. Sequencias iguais (111.111.111-11) passam na conta
+   e por isso sao barradas a mao.
+   ISTO E CONFERIDO AQUI E NO NAVEGADOR. O do navegador avisa a pessoa na
+   hora; este aqui e o que vale, porque qualquer um desliga o JavaScript. */
+function cpfValido(v) {
+  const s = String(v || '').replace(/\D/g, '');
+  if (s.length !== 11) return false;
+  if (/^(\d)\1{10}$/.test(s)) return false;
+  let soma = 0, resto;
+  for (let i = 0; i < 9; i++) soma += parseInt(s.charAt(i), 10) * (10 - i);
+  resto = (soma * 10) % 11; if (resto === 10) resto = 0;
+  if (resto !== parseInt(s.charAt(9), 10)) return false;
+  soma = 0;
+  for (let i = 0; i < 10; i++) soma += parseInt(s.charAt(i), 10) * (11 - i);
+  resto = (soma * 10) % 11; if (resto === 10) resto = 0;
+  return resto === parseInt(s.charAt(10), 10);
+}
+function cpfFormatado(v) {
+  const s = String(v || '').replace(/\D/g, '');
+  return s.length === 11 ? s.slice(0,3)+'.'+s.slice(3,6)+'.'+s.slice(6,9)+'-'+s.slice(9) : '';
+}
 function origemDoPedido(pageUrl) {
   try {
     const u = new URL(String(pageUrl || ''), 'https://vemconsultai.com.br');
@@ -1537,30 +1570,69 @@ app.post('/api/webhook', async (req, res) => {
   }
   res.sendStatus(200); // sempre 200 para o MP não reenviar infinitamente
 });
-// Formulário "Trabalhe conosco" — envia a mensagem por e-mail via Brevo
+/* Formulário de contato do site, usado por DUAS páginas: a "Trabalhe conosco"
+   e a "Fale conosco". A de Fale conosco manda três campos a mais: a origem,
+   o CPF (quando o assunto exige) e um anexo.            (ampliado em 30/11/2026)
+
+   O DESTINATÁRIO NÃO MUDOU: continua o mesmo dos avisos de nova consulta, e o
+   "responder" continua indo direto para quem escreveu. */
+const ANEXO_MAX = 5 * 1024 * 1024;                       // 5 MB de arquivo
+const ANEXO_TIPOS = { 'application/pdf': 'pdf', 'image/png': 'png', 'image/jpeg': 'jpg' };
 app.post('/api/contato', rateLimit(5, 10 * 60 * 1000), async (req, res) => {
   try {
-    const { nome, email, assunto, mensagem, site } = req.body || {};
+    const { nome, email, assunto, mensagem, site, cpf, anexo, origem } = req.body || {};
     if (site) return res.json({ ok: true }); // honeypot: robôs de spam preenchem este campo invisível
     if (!nome || !email || !assunto || !mensagem) {
       return res.status(400).json({ ok: false, erro: 'preencha todos os campos' });
     }
+    const daFale = String(origem || '') === 'fale-conosco';
+    /* O CPF é opcional. Mas se vier preenchido, tem de ser um CPF de verdade:
+       guardar número inventado não ajuda ninguém e ainda é dado pessoal à toa. */
+    if (cpf && !cpfValido(cpf)) {
+      return res.status(400).json({ ok: false, erro: 'CPF inválido' });
+    }
+    /* O anexo é conferido de novo aqui. O navegador já conferiu, mas qualquer
+       um pode mandar uma requisição direto, sem passar pela página. */
+    const anexos = [];
+    if (anexo && anexo.conteudo) {
+      const ext = ANEXO_TIPOS[String(anexo.tipo || '')];
+      if (!ext) return res.status(400).json({ ok: false, erro: 'anexo precisa ser PDF, PNG ou JPG' });
+      const bytes = Math.floor(String(anexo.conteudo).length * 3 / 4);
+      if (bytes > ANEXO_MAX) return res.status(400).json({ ok: false, erro: 'anexo acima de 5 MB' });
+      /* O nome do arquivo vem de fora, então é reescrito aqui: só letras,
+         números, ponto, hífen e sublinhado, e a extensão vem do TIPO que nós
+         aceitamos, nunca do nome que o visitante mandou. */
+      const limpo = String(anexo.nome || 'anexo').replace(/[^\w.\- ]/g, '').slice(0, 80) || 'anexo';
+      const base = limpo.replace(/\.[^.]*$/, '') || 'anexo';
+      anexos.push({ name: base + '.' + ext, content: String(anexo.conteudo) });
+    }
+    const linhaCpf = cpf
+      ? `<tr><td style="padding:5px 0;color:#5C7178">CPF</td><td>${escHtml(cpfFormatado(cpf))}</td></tr>`
+      : '';
+    const linhaAnexo = anexos.length
+      ? `<tr><td style="padding:5px 0;color:#5C7178">Anexo</td><td>${escHtml(anexos[0].name)}</td></tr>`
+      : '';
     const corpo = `
-      <p style="margin:0 0 10px">Nova mensagem enviada pelo site (página Trabalhe conosco):</p>
+      <p style="margin:0 0 10px">Nova mensagem enviada pelo site (página ${daFale ? 'Fale conosco' : 'Trabalhe conosco'}):</p>
       <table style="border-collapse:collapse;width:100%;font-size:15px">
         <tr><td style="padding:5px 0;color:#5C7178">Nome</td><td>${escHtml(String(nome).slice(0, 120))}</td></tr>
         <tr><td style="padding:5px 0;color:#5C7178">E-mail</td><td>${escHtml(String(email).slice(0, 120))}</td></tr>
+        ${linhaCpf}
         <tr><td style="padding:5px 0;color:#5C7178">Assunto</td><td>${escHtml(String(assunto).slice(0, 150))}</td></tr>
+        ${linhaAnexo}
       </table>
       <div style="background:#F1FBF9;border-radius:10px;padding:14px 16px;margin-top:12px;white-space:pre-wrap">${escHtml(String(mensagem).slice(0, 4000))}</div>
       <p style="margin:14px 0 0;color:#5C7178;font-size:13px">Para responder, é só responder este e-mail — vai direto pro remetente.</p>`;
+    const pagina = daFale ? 'Fale conosco' : 'Trabalhe conosco';
     await enviarEmail(
       NOTIF_EMAIL_TO || NOTIF_EMAIL_FROM,
-      'Trabalhe conosco: ' + String(assunto).slice(0, 80) + ' — ' + String(nome).slice(0, 60),
-      emailShell('Nova mensagem — Trabalhe conosco', corpo),
-      String(email).slice(0, 120)
+      pagina + ': ' + String(assunto).slice(0, 80) + ' — ' + String(nome).slice(0, 60),
+      emailShell('Nova mensagem — ' + pagina, corpo),
+      String(email).slice(0, 120),
+      anexos
     );
-    console.log('[contato] mensagem recebida de ' + String(email).slice(0, 120));
+    console.log('[contato] mensagem recebida de ' + String(email).slice(0, 120) +
+      ' (' + pagina + (anexos.length ? ', com anexo' : '') + ')');
     res.json({ ok: true });
   } catch (e) {
     console.error('[contato] erro: ' + e.message);
