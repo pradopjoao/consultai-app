@@ -1466,6 +1466,16 @@ app.post('/api/checkout', rateLimit(8, 10 * 60 * 1000), async (req, res) => {
     if (!nome || !email || !data || !horario || codigoHorario == null) {
       return res.status(400).json({ ok: false, erro: 'dados incompletos' });
     }
+    /* Conferência de CPF e e-mail também aqui.                (02/12/2026)
+       Até hoje ela existia só no navegador, e navegador se desliga. Estas
+       duas linhas recusam exatamente o que a página já recusa, nada além:
+       quem preencheu certo não vê diferença nenhuma. */
+    if (cpf && !cpfValido(cpf)) {
+      return res.status(400).json({ ok: false, erro: 'CPF inválido' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email).trim())) {
+      return res.status(400).json({ ok: false, erro: 'e-mail inválido' });
+    }
     // Dados de rastreio p/ a CAPI (vêm do navegador do paciente): IP, aparelho e
     // cookies do pixel (_fbp/_fbc). Melhoram muito o "casamento" do evento na Meta.
     const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
