@@ -466,14 +466,15 @@ const {
   BREVO_API_KEY = '',      // chave da API do Brevo (envio de e-mail por HTTPS)
   NOTIF_EMAIL_FROM = '',   // remetente validado no Brevo
   NOTIF_EMAIL_TO = '',     // quem recebe o aviso interno (ex.: octahealth@hotmail.com)
-  /* Para onde vai a resposta do paciente.                     (30/11/2026)
-     O remetente contato@vemconsultai.com.br envia mas não tem caixa de
-     entrada, então quem apertava "Responder" num e-mail nosso escrevia
-     para o vazio, inclusive paciente que já tinha pago. Enquanto a caixa
-     de verdade não existe, a resposta é desviada para um endereço que
-     existe. Quando a caixa própria entrar no ar, troque este valor pela
-     variável de ambiente, sem publicar nada. */
-  REPLY_TO_PACIENTE = 'pr.enterprisedb@gmail.com',
+  /* Para onde vai a resposta do paciente.         (30/11/2026, 02/12/2026)
+     Em 30/11 contato@vemconsultai.com.br enviava mas não tinha caixa de
+     entrada, então a resposta do paciente era desviada para um endereço
+     pessoal escrito aqui dentro. Agora a caixa existe, e o desvio saiu:
+     vazio significa "responder vai para o próprio remetente", que é o
+     contato@. Se um dia for preciso desviar de novo, basta criar
+     REPLY_TO_PACIENTE no painel do Render, sem publicar nada. Endereço
+     nenhum volta para dentro deste arquivo: o repositório é público. */
+  REPLY_TO_PACIENTE = '',
   // Meta CAPI (Conversions API) — envio de vendas pelo servidor, que o navegador perde.
   META_DATASET_ID = '1369928625011386', // = ID do seu pixel (já preenchido)
   META_CAPI_TOKEN = '',                 // GERAR no Gerenciador de Eventos → Conversions API
@@ -980,8 +981,9 @@ async function confirmarPaciente(p, protocolo) {
     ${itemLista('Tenha em mãos seus exames ou receitas anteriores, se tiver.')}
     <p style="margin:12px 0 0;color:#5C7178;font-size:13px">Precisa reagendar? É só chamar no WhatsApp <a href="https://wa.me/5511976544002" style="color:#0F766E;text-decoration:none"><b>(11) 97654-4002</b></a>.</p>`;
   try {
-    // O 4º argumento é o "Responder para". Sem ele, a resposta do paciente
-    // ia para contato@vemconsultai.com.br, que não tem caixa. (30/11/2026)
+    // O 4º argumento é o "Responder para". Vazio de propósito: a resposta
+    // do paciente vai para contato@vemconsultai.com.br, que agora tem
+    // caixa de entrada. Ver REPLY_TO_PACIENTE lá em cima.      (02/12/2026)
     if (await enviarEmail(p.paciente.email, 'Consulta confirmada — ' + dt + ' às ' + p.slot.horario + ' | Consultaí', emailShell('Consulta confirmada', corpo, null, p.marca), REPLY_TO_PACIENTE)) {
       console.log('[email] confirmação enviada ao paciente ' + p.paciente.email);
     }
