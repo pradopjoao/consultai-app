@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#DCEEEA;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{text-wrap:balance}
+  p{text-wrap:pretty}
+  .c{width:340px;height:425px;position:relative;overflow:hidden;box-sizing:border-box;
+     padding:30px 30px 42px;display:flex;flex-direction:column;background:#F1FBF9;font-family:Inter,sans-serif}
+  .logo{display:flex;align-items:center;gap:9px;position:relative}
+  .wm{font-family:Poppins,sans-serif;font-weight:700;font-size:12px;letter-spacing:.04em;color:#0C4A52}
+  .kick{font-family:Poppins,sans-serif;font-weight:700;font-size:11px;letter-spacing:.16em;color:#15A39A;position:relative}
+  .h{font-family:Poppins,sans-serif;font-weight:800;color:#0C4A52;margin:0;position:relative;line-height:1.12}
+  .p{font-family:Inter,sans-serif;font-size:15px;line-height:1.55;color:#14333A;margin:0}
+  .painel{background:rgba(21,163,154,.08);border-radius:18px;padding:18px 20px;position:relative}
+  .item{display:flex;align-items:center;gap:12px;background:rgba(21,163,154,.08);border-radius:14px;padding:13px 16px}
+  .item .t{font-family:Inter,sans-serif;font-weight:600;font-size:14px;color:#14333A}
+  .tick{width:22px;height:22px;border-radius:50%;background:#15A39A;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .chip{width:50px;height:50px;border-radius:15px;background:rgba(21,163,154,.10);display:flex;align-items:center;justify-content:center;position:relative}
+  .bolha{position:absolute;border-radius:50%}
+  .rod{display:flex;align-items:center;justify-content:space-between;position:relative;padding-top:16px;margin-top:auto}
+  .cnt{font-family:Inter,sans-serif;font-weight:600;font-size:12px;color:rgba(12,74,82,.42)}
+  .cnt b{color:#FF6B4A;font-weight:700}
+  .cta{display:flex;align-items:center;gap:10px;position:relative;margin-top:16px}
+  .cta .t{font-family:Inter,sans-serif;font-weight:600;font-size:13px;white-space:nowrap}
+  .cta .b{width:30px;height:30px;border-radius:50%;background:#FF6B4A;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+  .num{font-family:Poppins,sans-serif;font-weight:800;font-size:27px;color:#15A39A;line-height:1;flex:0 0 auto;width:38px}
+</style>
+</head>
+<body>
+
+<!-- 1 · CAPA D, campo de pulso, teal escuro -->
+<div class="c" id="s1" style="background:#0C4A52;padding-bottom:42px">
+  <svg viewBox="0 0 340 425" style="position:absolute;inset:0;width:340px;height:425px;opacity:.09">
+    <defs><pattern id="p" width="112" height="74" patternUnits="userSpaceOnUse">
+      <polyline points="0,44 26,44 36,18 48,70 58,44 112,44" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </pattern></defs><rect width="340" height="425" fill="url(#p)"/>
+  </svg>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:300px;background:linear-gradient(180deg,rgba(12,74,82,0),rgba(12,74,82,.96) 62%)"></div>
+  <div class="logo">
+    <svg width="30" height="30" viewBox="0 0 120 120" fill="none"><rect x="14" y="16" width="92" height="74" rx="22" fill="#fff"/><path d="M34 86 L34 104 L52 86 Z" fill="#fff"/><polyline points="26,55 45,55 54,38 64,72 73,55 96,55" fill="none" stroke="#0C4A52" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="99" cy="27" r="16" fill="#FF6B4A"/><path d="M99 19 v16 M91 27 h16" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+    <span class="wm" style="color:#fff">Consult<span style="color:#FFB4A2">aí</span></span>
+  </div>
+  <div style="flex:1"></div>
+  <div style="position:relative">
+    <h2 class="h" style="font-size:33px;color:#fff">Prazer, somos a</h2>
+    <h2 class="h" style="font-size:33px;color:#fff;display:inline-block;position:relative;margin-top:2px">
+      Consultaí<span style="position:absolute;left:0;right:0;bottom:-7px;height:5px;border-radius:3px;background:#FF6B4A"></span>
+    </h2>
+    <p class="p" style="color:rgba(255,255,255,.85);margin-top:18px;font-size:14.5px">Saúde sem complicação.</p>
+  </div>
+  <div class="cta" style="margin-top:22px"><span class="t" style="color:#fff">Arraste para o lado</span><span class="b">→</span></div>
+</div>
+
+<!-- 2 · SEGUNDA CAPA -->
+<div class="c" id="s2">
+  <div class="bolha" style="right:-46px;top:-46px;width:150px;height:150px;background:rgba(21,163,154,.08)"></div>
+  <div class="logo">
+    <svg width="26" height="26" viewBox="0 0 120 120" fill="none"><rect x="14" y="16" width="92" height="74" rx="22" fill="#15A39A"/><path d="M34 86 L34 104 L52 86 Z" fill="#15A39A"/><polyline points="26,55 45,55 54,38 64,72 73,55 96,55" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="99" cy="27" r="16" fill="#FF6B4A"/><path d="M99 19 v16 M91 27 h16" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+    <span class="wm">Consult<span style="color:#FF6B4A">aí</span></span>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;position:relative">
+    <h2 class="h" style="font-size:29px">Consulta médica online, <span style="color:#15A39A">sem fila</span></h2>
+    <div class="painel"><p class="p">Você fala com um médico de onde estiver, pelo celular, no horário que escolher.</p></div>
+  </div>
+  <div class="rod"><span class="wm">Consultaí</span><span class="cnt"><b>2</b> / 9</span></div>
+</div>
+
+<!-- 3 · POR QUE EXISTIMOS -->
+<div class="c" id="s3">
+  <div class="bolha" style="left:-40px;bottom:-40px;width:130px;height:130px;background:rgba(21,163,154,.08)"></div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;position:relative">
+    <div class="chip"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#15A39A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/></svg></div>
+    <div>
+      <div class="kick">POR QUE EXISTIMOS</div>
+      <h3 class="h" style="font-size:25px;margin-top:9px">Marcar consulta virou um problema</h3>
+    </div>
+    <div class="painel"><p class="p">Fila, espera, um dia de trabalho perdido. Muita gente adia por isso, e o que foi adiado costuma cobrar caro depois.</p></div>
+  </div>
+  <div class="rod"><span class="wm">Consultaí</span><span class="cnt"><b>3</b> / 9</span></div>
+</div>
+
+<!-- 4 · O QUE A GENTE FAZ -->
+<div class="c" id="s4">
+  <div class="kick">O QUE A GENTE FAZ</div>
+  <h3 class="h" style="font-size:24px;margin-top:9px">Consulta por vídeo, com médico</h3>
+  <div style="flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:11px;position:relative;margin-top:6px">
+    <div class="item"><span class="tick"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span class="t">Agendamento em minutos</span></div>
+    <div class="item"><span class="tick"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span class="t">Atendimento por vídeo, do celular</span></div>
+    <div class="item"><span class="tick"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span class="t">Receita e atestado quando indicado pelo médico</span></div>
+  </div>
+  <div class="rod"><span class="wm">Consultaí</span><span class="cnt"><b>4</b> / 9</span></div>
+</div>
+
+<!-- 5 · COMO FUNCIONA, passos com numero -->
+<div class="c" id="s5">
+  <div style="position:absolute;right:-30px;bottom:-40px;font-family:Poppins,sans-serif;font-weight:800;font-size:200px;line-height:.8;color:rgba(21,163,154,.07)">3</div>
+  <div class="kick">COMO FUNCIONA</div>
+  <h3 class="h" style="font-size:24px;margin-top:9px">Três passos, e pronto</h3>
+  <div style="flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:15px;position:relative;margin-top:6px">
+    <div style="display:flex;align-items:flex-start;gap:4px"><span class="num">01</span><span class="t" style="font-family:Inter,sans-serif;font-weight:600;font-size:14.5px;color:#14333A;line-height:1.4">Escolha o dia e o horário</span></div>
+    <div style="height:1px;background:rgba(12,74,82,.10)"></div>
+    <div style="display:flex;align-items:flex-start;gap:4px"><span class="num">02</span><span class="t" style="font-family:Inter,sans-serif;font-weight:600;font-size:14.5px;color:#14333A;line-height:1.4">Receba o link no e-mail</span></div>
+    <div style="height:1px;background:rgba(12,74,82,.10)"></div>
+    <div style="display:flex;align-items:flex-start;gap:4px"><span class="num">03</span><span class="t" style="font-family:Inter,sans-serif;font-weight:600;font-size:14.5px;color:#14333A;line-height:1.4">Converse com o médico por vídeo</span></div>
+  </div>
+  <div class="rod"><span class="wm">Consultaí</span><span class="cnt"><b>5</b> / 9</span></div>
+</div>
+
+<!-- 6 · O QUE RESOLVE E O QUE NAO -->
+<div class="c" id="s6">
+  <div class="kick">OS DOIS LADOS</div>
+  <h3 class="h" style="font-size:24px;margin-top:9px">O que resolve, e o que não</h3>
+  <div style="flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:12px;position:relative;margin-top:6px">
+    <div style="background:rgba(21,163,154,.08);border-radius:16px;padding:15px 17px">
+      <div style="font-family:Poppins,sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.16em;color:#15A39A;margin-bottom:7px">RESOLVE ONLINE</div>
+      <p class="p" style="font-size:14px">Sintoma do dia a dia, renovação de receita, dúvida sobre exame.</p>
+    </div>
+    <div style="background:rgba(255,107,74,.09);border-radius:16px;padding:15px 17px">
+      <div style="font-family:Poppins,sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.16em;color:#FF6B4A;margin-bottom:7px">PEDE PRESENCIAL</div>
+      <p class="p" style="font-size:14px">Exame físico, curativo, vacina e qualquer urgência.</p>
+    </div>
+  </div>
+  <div class="rod"><span class="wm">Consultaí</span><span class="cnt"><b>6</b> / 9</span></div>
+</div>
+
+<!-- 7 · QUEM ATENDE -->
+<div class="c" id="s7">
+  <div class="bolha" style="right:-46px;top:-46px;width:150px;height:150px;background:rgba(21,163,154,.08)"></div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:15px;position:relative">
+    <div>
+      <div class="kick">QUEM ATENDE</div>
+      <h3 class="h" style="font-size:25px;margin-top:9px">Médico de verdade, do outro lado</h3>
+    </div>
+    <div style="background:#0C4A52;border-radius:18px;padding:18px 20px;position:relative">
+      <p class="p" style="color:#fff">Quem atende é médico formado e registrado no CRM. A consulta é uma consulta, o que muda é o caminho até ela.</p>
+    </div>
+    <p class="p" style="font-size:13px;color:#5C7178">Não comercializamos documentos.</p>
+  </div>
+  <div class="rod"><span class="wm">Consultaí</span><span class="cnt"><b>7</b> / 9</span></div>
+</div>
+
+<!-- 8 · RESUMO SALVAVEL -->
+<div class="c" id="s8">
+  <div class="kick">GUARDE PARA QUANDO PRECISAR</div>
+  <h3 class="h" style="font-size:24px;margin-top:9px">A Consultaí em quatro linhas</h3>
+  <div style="flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:9px;position:relative;margin-top:4px">
+    <div class="item" style="padding:11px 15px"><span class="tick"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span class="t" style="font-size:13.5px">Consulta por vídeo, sem sair de casa</span></div>
+    <div class="item" style="padding:11px 15px"><span class="tick"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span class="t" style="font-size:13.5px">Agendamento em minutos</span></div>
+    <div class="item" style="padding:11px 15px"><span class="tick"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span class="t" style="font-size:13.5px">Receita quando indicado pelo médico</span></div>
+    <div class="item" style="padding:11px 15px;background:rgba(255,107,74,.09)"><span class="tick" style="background:#FF6B4A"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 15.5H3z"/></svg></span><span class="t" style="font-size:13.5px">Urgência não. Nesse caso, 192.</span></div>
+  </div>
+  <div class="rod"><span class="wm">Consultaí</span><span class="cnt"><b>8</b> / 9</span></div>
+</div>
+
+<!-- 9 · CTA, teal cheio com simbolo grande -->
+<div class="c" id="s9" style="background:#0C4A52;padding-bottom:42px">
+  <div class="bolha" style="right:-150px;top:-150px;width:420px;height:420px;background:rgba(21,163,154,.20)"></div>
+  <div class="bolha" style="left:-110px;bottom:-110px;width:300px;height:300px;background:rgba(21,163,154,.14)"></div>
+  <div class="logo">
+    <svg width="30" height="30" viewBox="0 0 120 120" fill="none"><rect x="14" y="16" width="92" height="74" rx="22" fill="#fff"/><path d="M34 86 L34 104 L52 86 Z" fill="#fff"/><polyline points="26,55 45,55 54,38 64,72 73,55 96,55" fill="none" stroke="#0C4A52" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="99" cy="27" r="16" fill="#FF6B4A"/><path d="M99 19 v16 M91 27 h16" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+    <span class="wm" style="color:#fff">Consult<span style="color:#FFB4A2">aí</span></span>
+  </div>
+  <div style="flex:1;display:flex;align-items:center;position:relative">
+    <h2 class="h" style="font-size:30px;color:#fff">A consulta começa <span style="color:#FFB4A2">quando você quiser</span></h2>
+  </div>
+  <p class="p" style="color:rgba(255,255,255,.88);position:relative;font-size:14.5px">Salva aqui pra quando precisar.</p>
+  <div class="rod" style="padding-top:18px">
+    <span class="wm" style="color:#fff">Link na bio</span>
+    <span class="cnt" style="color:rgba(255,255,255,.5)"><b style="color:#FFB4A2">9</b> / 9</span>
+  </div>
+</div>
+
+</body>
+</html>

@@ -14,6 +14,9 @@ const express = require('express');
 const path = require('path');
 const crypto = require('crypto');
 const fs = require('fs');   // só para gravar as marcações da recuperação de Pix
+// Publicação automática no Instagram. Módulo à parte, nasce desligado
+// (IG_PUBLICAR_ATIVO=false). Veja instagram.js.
+const { montarInstagram, estadoInstagram } = require('./instagram');
 const app = express();
 /* O /api/contato recebe anexo, entao precisa de um corpo maior que o padrao.
    ISTO PRECISA VIR ANTES do express.json() geral: o primeiro que casar com a
@@ -1720,6 +1723,7 @@ app.get('/api/health', (req, res) => {
         } : null,
       };
     })(),
+    instagram: estadoInstagram(),
     lembretes: (() => {
       /* Só situação e data. Nenhum dado de paciente e nenhuma contagem de
          pagamento sai por aqui, porque este endereço é público. */
@@ -2160,6 +2164,11 @@ console.log('[recuperacao] ' + (RECUPERACAO_LIGADA ? 'LIGADA' : 'desligada (defi
    dormir após ~15 min sem visitas. No plano Starter (pago) o serviço não
    dorme, então o ping virou código morto e foi removido. Se um dia o plano
    voltar a ser o gratuito, é só reativar essa rotina. */
+/* Instagram: serve /ig (as imagens que a Meta busca) e liga a rotina.
+   ATENCAO AO LUGAR: precisa ficar ANTES da pagina 404 logo abaixo. Se ficar
+   depois, /ig/... responde 404, a Meta nao consegue buscar as imagens e
+   nada e publicado. (08/12/2026) */
+montarInstagram(app, express);
 // Página 404 personalizada (qualquer rota que não exista)
 app.use((req, res) => {
   if (req.path.startsWith('/api/')) return res.status(404).json({ ok: false, erro: 'rota não encontrada' });

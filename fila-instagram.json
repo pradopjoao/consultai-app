@@ -1,0 +1,164 @@
+[
+  {
+    "data": "2026-12-14",
+    "carrossel": "01",
+    "tema": "Quem somos",
+    "cta": "salvamento",
+    "slides": 9,
+    "pronto": true,
+    "legenda": "Marcar consulta virou um problema. A gente existe pra resolver isso: consulta médica online, sem fila.\n\nA Consultaí é consulta por vídeo com médico formado e registrado no CRM. Você escolhe o horário, recebe o link e conversa do celular, de onde estiver.\n\nResolve o dia a dia: dor de garganta, alergia, renovação de receita de uso contínuo, dúvida sobre resultado de exame. Receita e atestado quando indicado pelo médico.\n\nNão resolve tudo, e isso a gente fala na cara: exame físico, curativo e vacina continuam presenciais.\n\nTambém não é serviço de urgência. Dor no peito, falta de ar ou acidente: procure o pronto-socorro ou ligue 192.\n\nSalva aqui pra quando precisar.\n\nConsultaí, consulta online com médico.\n\n#telemedicina #consultaonline #saudedigital #consultamedica"
+  },
+  {
+    "data": "2026-12-16",
+    "carrossel": "16",
+    "tema": "Online ou posto? Quando usar cada um",
+    "cta": "envio",
+    "slides": 9,
+    "pronto": false,
+    "legenda": ""
+  },
+  {
+    "data": "2026-12-18",
+    "carrossel": "15",
+    "tema": "Seus dados estão seguros",
+    "cta": "perfil",
+    "slides": 9,
+    "pronto": false,
+    "legenda": ""
+  },
+  {
+    "data": "2026-12-21",
+    "carrossel": "04",
+    "tema": "Consulta online é consulta de verdade?",
+    "cta": "salvamento",
+    "slides": 9,
+    "pronto": false,
+    "legenda": ""
+  },
+  {
+    "data": "2026-12-23",
+    "carrossel": "07",
+    "tema": "O que dá pra resolver online",
+    "cta": "envio",
+    "slides": 9,
+    "pronto": true,
+    "legenda": "Dor de garganta, renovar receita, entender um exame: isso resolve online. E tem o que não resolve.\n\nNem tudo precisa de sala de espera. Boa parte do que leva alguém ao posto é conversa, avaliação e orientação.\n\nO que não dá pra fazer por vídeo é exame físico, curativo e vacina. Esses continuam presenciais, e ainda bem que existem.\n\nA diferença está em saber separar uma coisa da outra antes de perder a manhã na fila.\n\nIsso não substitui atendimento de urgência. Dor no peito, falta de ar ou acidente: procure o pronto-socorro ou ligue 192.\n\nManda pra alguém que vive adiando ir ao médico.\n\nConsultaí, consulta online com médico.\n\n#telemedicina #consultaonline #saudedigital #medicinadefamilia"
+  },
+  {
+    "data": "2026-12-28",
+    "carrossel": "08",
+    "tema": "Sua 1ª consulta sem stress",
+    "cta": "salvamento",
+    "slides": 9,
+    "pronto": false,
+    "legenda": ""
+  },
+  {
+    "data": "2026-12-30",
+    "carrossel": "09",
+    "tema": "Receita de uso contínuo acabando?",
+    "cta": "envio",
+    "slides": 9,
+    "pronto": false,
+    "legenda": ""
+  },
+  {
+    "data": "2027-01-04",
+    "carrossel": "06",
+    "tema": "Mitos e verdades da consulta online",
+    "cta": "salvamento",
+    "slides": 9,
+    "pronto": false,
+    "legenda": ""
+  },
+  {
+    "data": "2027-01-06",
+    "carrossel": "11",
+    "tema": "Recebeu o resultado do exame?",
+    "cta": "envio",
+    "slides": 9,
+    "pronto": false,
+    "legenda": ""
+  },
+  {
+    "data": "2027-01-08",
+    "carrossel": "10",
+    "tema": "A saúde da família toda",
+    "cta": "perfil",
+    "slides": 9,
+    "pronto": false,
+    "legenda": ""
+  },
+  {
+    "data": "2027-01-11",
+    "carrossel": "05",
+    "tema": "Como funciona a Consultaí",
+    "cta": "salvamento",
+    "slides": 9,
+    "pronto": false,
+    "legenda": ""
+  },
+  {
+    "data": "2027-01-13",
+    "carrossel": "18",
+    "tema": "Resolva sem faltar ao trabalho",
+    "cta": "envio",
+    "slides": 9,
+    "pronto": false,
+    "legenda": ""
+  },
+  {
+    "data": "2027-01-15",
+    "carrossel": "13",
+    "tema": "Dor nas costas do home office",
+    "cta": "perfil",
+    "slides": 9,
+    "pronto": false,
+    "legenda": ""
+  },
+  {
+    "data": "2027-01-18",
+    "carrossel": "14",
+    "tema": "Check-up: por onde começar",
+    "cta": "salvamento",
+    "slides": 9,
+    "pronto": false,
+    "legenda": ""
+  },
+  {
+    "data": "2027-01-20",
+    "carrossel": "02",
+    "tema": "Atestado e receita digital têm validade?",
+    "cta": "envio",
+    "slides": 9,
+    "pronto": false,
+    "legenda": ""
+  },
+  {
+    "data": "2027-01-22",
+    "carrossel": "12",
+    "tema": "Temporada de gripe e resfriado",
+    "cta": "perfil",
+    "slides": 9,
+    "pronto": false,
+    "legenda": ""
+  },
+  {
+    "data": "2027-01-25",
+    "carrossel": "17",
+    "tema": "Ansiedade e sono tirando seu descanso?",
+    "cta": "salvamento",
+    "slides": 9,
+    "pronto": false,
+    "legenda": ""
+  },
+  {
+    "data": "2027-01-27",
+    "carrossel": "03",
+    "tema": "Você não precisa perder o dia inteiro",
+    "cta": "envio",
+    "slides": 9,
+    "pronto": false,
+    "legenda": ""
+  }
+]
