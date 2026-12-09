@@ -77,11 +77,24 @@ fbq('init','1369928625011386');fbq('track','PageView');
 
 .modelo{margin:26px 0 30px}
 
-/* a tarja que diz, antes de tudo, que aquilo nao vale nada */
-.modelo .doc-tarja{display:flex;gap:10px;align-items:flex-start;
-  background:#FFF4F1;border:1px solid #F3CEC2;border-bottom:0;
-  border-radius:14px 14px 0 0;padding:12px 16px;font-size:14px;line-height:1.5;color:#14333A}
-.modelo .doc-tarja b{color:#9A2A12}
+/* O botao que recolhe o exemplo.                             (09/12/2026)
+   A pagina tinha 22,8 telas de celular e este bloco sozinho ocupava 4,9
+   delas, 22% do total. Recolhido, ele continua inteiro na pagina, e quem
+   quiser ver abre num toque. O <details> do HTML faz isso sem uma linha de
+   JavaScript e ja vem acessivel pelo teclado.
+
+   O VISUAL NAO E INVENTADO AQUI: o style.css ja tem o componente de abrir e
+   fechar da casa, com a moldura branca e o "+" que vira "-" na direita
+   (linhas 251 a 256). Esta pagina so acrescenta o que falta. */
+.modelo-abre{margin:20px 0 26px}
+.modelo-abre .modelo{margin:0 0 14px}
+/* o style.css poe "padding:0 0 16px" em todo <p> dentro de <details>, o que
+   abriria buracos entre as linhas do documento e da legenda */
+.modelo-abre p{padding:0}
+
+/* a legenda discreta, embaixo do documento */
+.modelo .doc-fig{margin:0}
+.modelo figcaption{margin:9px 2px 0;font-size:12.5px;line-height:1.5;color:#5C7178}
 
 /* A folha. A marca d'agua e o FUNDO da folha, uma figura de 210 por 140 que
    se repete. Foi assim, e nao como um elemento dentro do documento, para a
@@ -90,7 +103,7 @@ fbq('init','1369928625011386');fbq('track','PageView');
    EXEMPLO junto. */
 .modelo .doc-folha{position:relative;overflow:hidden;
   background:#fff url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22210%22%20height%3D%22140%22%3E%3Ctext%20x%3D%22105%22%20y%3D%2278%22%20text-anchor%3D%22middle%22%20transform%3D%22rotate%28-24%20105%2070%29%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2225%22%20font-weight%3D%22700%22%20letter-spacing%3D%222%22%20fill%3D%22%230C4A52%22%20fill-opacity%3D%220.07%22%3EEXEMPLO%3C%2Ftext%3E%3C%2Fsvg%3E") repeat;
-  border:1px solid var(--line);border-radius:0 0 14px 14px;
+  border:1px solid var(--line);border-radius:14px;
   padding:22px 22px 24px;box-shadow:0 10px 26px rgba(12,74,82,.07)}
 .modelo .doc-folha > *{position:relative;z-index:1}
 
@@ -223,18 +236,17 @@ fbq('init','1369928625011386');fbq('track','PageView');
 
 <p>E existe uma exigência específica do atestado, no artigo 4º: ele precisa dizer <b>a quantidade de dias de dispensa necessários para a recuperação</b>. Não é um número escolhido por você nem uma tabela pronta, é a conclusão de quem avaliou o seu caso.</p>
 
-<h3 id="modelo">Como é o atestado por dentro: um exemplo comentado</h3>
+<h3 id="modelo">Como é o atestado por dentro</h3>
 
 <p>Muito paciente pergunta como o documento chega e o que vem escrito nele. Abaixo
 está um atestado de exemplo, com dados inventados, e ao lado a explicação de cada
 parte. O seu vem igual a este, mudando só o que é seu.</p>
 
-<div class="modelo">
-  <div class="doc-tarja">
-    <b>Exemplo.</b> Documento fictício, sem nenhuma validade. A paciente não existe e
-    o CPF é um número que nem sequer passa na conta dos dígitos.
-  </div>
+<details class="modelo-abre">
+  <summary>Ver um exemplo comentado</summary>
 
+<div class="modelo">
+  <figure class="doc-fig">
   <div class="doc-folha">
 
     <div class="dcab">
@@ -284,6 +296,9 @@ parte. O seu vem igual a este, mudando só o que é seu.</p>
       </div>
     </div>
   </div>
+  <figcaption>Exemplo ilustrativo. Documento fictício, sem validade: a paciente e todos
+  os dados são inventados.</figcaption>
+  </figure>
 
   <ol class="legenda">
     <li>
@@ -303,9 +318,7 @@ parte. O seu vem igual a este, mudando só o que é seu.</p>
         <b>Quem é o paciente</b>
         <span class="lente">CPF: 123.456.789-10</span>
         <p>Seu nome completo e o seu CPF. É o que liga o documento a você, e sem isso a
-        empresa não tem como saber de quem é o atestado. No exemplo acima o número é
-        proposital: 123.456.789-10 não passa na conta dos dígitos verificadores, ou seja,
-        é um CPF que não pode existir.</p>
+        empresa não tem como saber de quem é o atestado.</p>
       </div>
     </li>
     <li>
@@ -355,6 +368,7 @@ parte. O seu vem igual a este, mudando só o que é seu.</p>
     </li>
   </ol>
 </div>
+</details>
 
 <h3>Como a empresa confere se o atestado é verdadeiro</h3>
 
@@ -380,7 +394,9 @@ parte. O seu vem igual a este, mudando só o que é seu.</p>
 
 <p>Essa busca é uma das mais feitas no Brasil, então merece uma resposta honesta em vez de propaganda.</p>
 
-<p>Consulta médica gratuita existe: é o SUS, na Unidade Básica de Saúde do seu bairro, e lá o atestado também sai quando há indicação. O que não existe é <b>documento gratuito sem consulta</b>. Os sites que prometem o atestado pronto em dois minutos, com carimbo, sem falar com médico nenhum, não estão dando um atalho. Estão gerando um papel falso.</p>
+<p>Consulta médica gratuita existe: é o SUS, na Unidade Básica de Saúde do seu bairro, e lá o atestado também sai quando há indicação. O que não existe é <b>documento gratuito sem consulta</b>. Os sites que prometem o atestado pronto em dois minutos, com carimbo, sem falar com médico nenhum, não estão dando um atalho. Estão gerando um papel falso, e isso tem nome na lei: o <a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm" target="_blank" rel="noopener">artigo 302 do Código Penal</a> tipifica como crime o médico dar atestado falso, e quem apresenta o documento ao empregador também responde, além de ficar exposto a demissão por justa causa.</p>
+
+<p><b>Não comercializamos documentos médicos.</b> O que você compra aqui é a consulta, e o resultado dela é a conduta que o médico entender correta: às vezes o atestado, às vezes a receita, o pedido de exame, ou a orientação de procurar atendimento presencial. Essa incerteza é justamente o que separa um atendimento médico de uma loja de papel.</p>
 
 <p>O que a consulta particular online oferece não é o documento, é o tempo: atendimento no mesmo dia, sem fila e sem sair de casa.</p>
 
@@ -392,12 +408,6 @@ parte. O seu vem igual a este, mudando só o que é seu.</p>
   <li><b>Converse com o médico por vídeo</b>, pelo celular mesmo, de 10 a 15 minutos.</li>
   <li><b>Receba os documentos</b> no WhatsApp e no e-mail, assinados digitalmente, se o médico indicar.</li>
 </ul>
-
-<h2>Por que não vendemos atestado</h2>
-
-<p>Porque não é uma questão de política da casa, é uma questão de lei. O <a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm" target="_blank" rel="noopener">artigo 302 do Código Penal</a> tipifica como crime o médico dar atestado falso no exercício da profissão. E quem apresenta um documento falso ao empregador também responde, além de ficar exposto a demissão por justa causa.</p>
-
-<p><b>Não comercializamos documentos médicos.</b> O que você compra aqui é a consulta, e o resultado dela é a conduta que o médico entender correta. Às vezes é o atestado. Às vezes é a receita, o pedido de exame, ou a orientação de procurar atendimento presencial. Essa incerteza é justamente o que separa um atendimento médico de uma loja de papel.</p>
 
 <h2>Quantos dias de atestado o médico costuma dar?</h2>
 
