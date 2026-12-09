@@ -64,6 +64,97 @@ fbq('init','1369928625011386');fbq('track','PageView');
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"MedicalWebPage","name":"Atestado médico online","url":"https://vemconsultai.com.br/atestado-medico-online","inLanguage":"pt-BR","about":{"@type":"MedicalProcedure","name":"Consulta médica por telemedicina"},"publisher":{"@type":"Organization","name":"Consultaí","alternateName":"Octa Health"},"reviewedBy":{"@type":"Person","name":"Dr. João Pedro Vieira do Prado","jobTitle":"Médico","identifier":"CRM-SP 281.239"}}
 </script>
+<style>
+/* ===== ATESTADO DE EXEMPLO COMENTADO =====                 (08/12/2026)
+   O estilo fica embutido nesta pagina, e nao no style.css, pelo mesmo motivo
+   da linha de compra segura da home e da pagina Fale conosco: o style.css e
+   carregado pelas 56 paginas do site, e o numero de versao no endereco dele
+   teria de subir em todas elas so por causa de regras que uma pagina usa.
+
+   O documento e HTML de verdade, e nao uma imagem, por tres razoes: no
+   celular uma imagem de 1080 px vira letra ilegivel, leitor de tela nao le
+   imagem, e o Google nao indexa texto dentro de figura. */
+
+.modelo{margin:26px 0 30px}
+
+/* a tarja que diz, antes de tudo, que aquilo nao vale nada */
+.modelo .doc-tarja{display:flex;gap:10px;align-items:flex-start;
+  background:#FFF4F1;border:1px solid #F3CEC2;border-bottom:0;
+  border-radius:14px 14px 0 0;padding:12px 16px;font-size:14px;line-height:1.5;color:#14333A}
+.modelo .doc-tarja b{color:#9A2A12}
+
+/* A folha. A marca d'agua e o FUNDO da folha, uma figura de 210 por 140 que
+   se repete. Foi assim, e nao como um elemento dentro do documento, para a
+   densidade do aviso nao depender da altura do texto: um documento curto e um
+   longo ficam igualmente marcados, e qualquer recorte da tela leva a palavra
+   EXEMPLO junto. */
+.modelo .doc-folha{position:relative;overflow:hidden;
+  background:#fff url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22210%22%20height%3D%22140%22%3E%3Ctext%20x%3D%22105%22%20y%3D%2278%22%20text-anchor%3D%22middle%22%20transform%3D%22rotate%28-24%20105%2070%29%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2225%22%20font-weight%3D%22700%22%20letter-spacing%3D%222%22%20fill%3D%22%230C4A52%22%20fill-opacity%3D%220.07%22%3EEXEMPLO%3C%2Ftext%3E%3C%2Fsvg%3E") repeat;
+  border:1px solid var(--line);border-radius:0 0 14px 14px;
+  padding:22px 22px 24px;box-shadow:0 10px 26px rgba(12,74,82,.07)}
+.modelo .doc-folha > *{position:relative;z-index:1}
+
+.modelo .dcab{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.modelo .dcab svg{width:54px;height:54px;flex:none}
+.modelo .dmed b{display:block;font-family:'Poppins',sans-serif;font-size:19px;
+  line-height:1.2;color:#1A6A8A}
+.modelo .dmed span{display:block;margin-top:3px;font-size:13px;color:#5C7178}
+
+.modelo .dlin{margin:0 0 4px;font-size:14px;color:#14333A}
+.modelo .dlin b{color:#14333A}
+.modelo .dtit{margin:16px 0 10px;font-weight:800;font-size:14.5px;color:#14333A}
+.modelo .dcorpo{margin:0 0 12px;font-size:13.5px;line-height:1.6;color:#14333A}
+.modelo .dcorte{height:1px;background:repeating-linear-gradient(90deg,#C9D6D3 0 6px,transparent 6px 12px);
+  margin:18px 0 14px}
+.modelo .dpe{margin:0 0 10px;font-size:12.5px;line-height:1.55;color:#5C7178;font-style:italic}
+
+.modelo .dqr{display:flex;gap:12px;align-items:center;margin-top:16px;
+  border:1px solid var(--line);border-radius:10px;padding:12px}
+.modelo .dqr > div{font-size:11.5px;line-height:1.6;color:#5C7178}
+.modelo .dqr b{color:#14333A}
+/* quadrado no lugar do QR. NAO e um QR Code: nao existe codigo nenhum aqui
+   para ser lido, de proposito. */
+.modelo .qrf{flex:none;width:66px;height:66px;border-radius:8px;display:grid;place-items:center;
+  background:
+    repeating-linear-gradient(90deg,#14333A 0 5px,transparent 5px 10px),
+    repeating-linear-gradient(0deg,#14333A 0 5px,transparent 5px 10px),#fff;
+  border:1px solid #14333A}
+.modelo .qrf b{font-family:'Poppins',sans-serif;font-size:11px;letter-spacing:1px;
+  color:#14333A;background:#fff;padding:2px 5px;border-radius:4px}
+
+/* as bolinhas numeradas dentro do documento */
+.modelo .pin{display:inline-grid;place-items:center;width:20px;height:20px;
+  border-radius:50%;background:var(--btn);color:#fff;font-style:normal;font-weight:800;
+  font-size:12px;font-family:'Poppins',sans-serif;vertical-align:middle;margin-left:4px}
+
+/* a legenda */
+.modelo .legenda{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:14px}
+.modelo .legenda li{display:flex;gap:12px;align-items:flex-start;
+  background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.modelo .legenda .num{flex:none;display:grid;place-items:center;width:26px;height:26px;
+  border-radius:50%;background:var(--btn);color:#fff;font-weight:800;font-size:13px;
+  font-family:'Poppins',sans-serif;margin-top:2px}
+/* ATENCAO AO ">" DAQUI, pelo mesmo motivo do ".takeaways > b" do style.css:
+   sem ele a regra pegava TODO <b> da legenda, inclusive os que estao no meio
+   das frases, e cada palavra em negrito virava um bloco proprio, partindo a
+   frase em tres pedacos. Foi o que aconteceu no item 6 na primeira previa. */
+.modelo .legenda div > b{display:block;font-family:'Poppins',sans-serif;font-size:15.5px;
+  color:var(--deep);margin-bottom:6px}
+.modelo .legenda p{margin:8px 0 0;font-size:14.5px;line-height:1.6;color:#33474d}
+/* a "lente": o pedaco do documento, maior, para a pessoa achar na folha */
+.modelo .legenda .lente{display:inline-block;max-width:100%;background:#fff;
+  border:1px dashed #BBD4CE;border-radius:8px;padding:5px 10px;
+  font-size:13.5px;line-height:1.4;color:#14333A;word-break:break-word}
+
+@media(max-width:560px){
+  .modelo .doc-folha{padding:18px 15px 20px}
+  .modelo .dcab svg{width:44px;height:44px}
+  .modelo .dmed b{font-size:16.5px}
+  .modelo .dcorpo{font-size:13px}
+  .modelo .dqr{flex-direction:column;align-items:flex-start}
+  .modelo .dmarca span{font-size:20px}
+}
+</style>
 </head>
 <body>
 <header>
@@ -131,6 +222,139 @@ fbq('init','1369928625011386');fbq('track','PageView');
 </ul>
 
 <p>E existe uma exigência específica do atestado, no artigo 4º: ele precisa dizer <b>a quantidade de dias de dispensa necessários para a recuperação</b>. Não é um número escolhido por você nem uma tabela pronta, é a conclusão de quem avaliou o seu caso.</p>
+
+<h3 id="modelo">Como é o atestado por dentro: um exemplo comentado</h3>
+
+<p>Muito paciente pergunta como o documento chega e o que vem escrito nele. Abaixo
+está um atestado de exemplo, com dados inventados, e ao lado a explicação de cada
+parte. O seu vem igual a este, mudando só o que é seu.</p>
+
+<div class="modelo">
+  <div class="doc-tarja">
+    <b>Exemplo.</b> Documento fictício, sem nenhuma validade. A paciente não existe e
+    o CPF é um número que nem sequer passa na conta dos dígitos.
+  </div>
+
+  <div class="doc-folha">
+
+    <div class="dcab">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="14" y="16" width="92" height="74" rx="22" fill="#15A39A"/><path d="M34 86 L34 104 L52 86 Z" fill="#15A39A"/><polyline points="26,55 45,55 54,38 64,72 73,55 96,55" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="99" cy="27" r="16" fill="#FF6B4A"/><path d="M99 19 v16 M91 27 h16" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+      <div class="dmed">
+        <b>Dr. João Pedro Vieira do Prado</b>
+        <span>CRM: 281239SP &middot; Generalista <i class="pin">1</i></span>
+      </div>
+    </div>
+
+    <p class="dlin"><b>Nome:</b> MARIA DA SILVA (PACIENTE DE EXEMPLO)</p>
+    <p class="dlin"><b>CPF:</b> 123.456.789-10 <i class="pin">2</i></p>
+
+    <p class="dtit">Atestado</p>
+
+    <p class="dcorpo">ATESTO, PARA OS DEVIDOS FINS, QUE O(A) SR.(A) MARIA DA SILVA (PACIENTE DE
+    EXEMPLO), INSCRITO SOB O CPF NÚMERO 12345678910, ESTEVE EM CONSULTA MÉDICA, SOB MEUS
+    CUIDADOS PROFISSIONAIS, NO DIA 08/12/2026 E NECESSITA DE 2 DIA(S) DE AFASTAMENTO DE
+    SUAS ATIVIDADES LABORAIS/ESCOLARES, A CONTAR DESTA DATA. <i class="pin">3</i></p>
+
+    <p class="dcorpo"><b>CID-10: J00</b> <i class="pin">4</i></p>
+
+    <p class="dcorpo">AUTORIZAÇÃO EXPRESSA DO PACIENTE PARA INCLUSÃO DO CID REGISTRADA EM
+    PRONTUÁRIO, OBTIDA POR MEIO ELETRÔNICO, EM 08/12/2026.</p>
+
+    <p class="dcorpo">ATENCIOSAMENTE,<br>DR. JOÃO PEDRO VIEIRA DO PRADO<br>CRM-SP: 281.239</p>
+
+    <div class="dcorte"></div>
+
+    <p class="dpe">Este atestado foi emitido pela Octa Health, inscrita no CNPJ sob o número
+    64.412.466/0001-87 e CRM-PJ sob o número 1043447/SP e assinado por meio de certificado
+    digital com validade jurídica em todo território brasileiro pela Lei 14.510/22. <i class="pin">5</i></p>
+
+    <p class="dpe">IMPORTANTE: Para garantir sua autenticidade e validade, o documento deve
+    conter QR Code legível e não apresentar qualquer tipo de rasura ou alteração.</p>
+
+    <p class="dpe">Em caso de dúvida, baixa qualidade de visualização, ausência de QR Code ou
+    suspeita de modificação, entre em contato imediatamente com os canais oficiais:<br>
+    WhatsApp: (11) 97654-4002<br>E-mail: contato@vemconsultai.com.br</p>
+
+    <div class="dqr">
+      <span class="qrf" aria-hidden="true"><b>QR</b></span>
+      <div>
+        <b>Acesso ao documento digital via QR Code</b><br>
+        Assinado digitalmente por <b>João Pedro Vieira do Prado &middot; CRM 281239 SP</b><br>
+        Código de desbloqueio (paciente): <b>0000</b> &middot; token de exemplo <i class="pin">6</i>
+      </div>
+    </div>
+  </div>
+
+  <ol class="legenda">
+    <li>
+      <span class="num">1</span>
+      <div>
+        <b>Quem assinou, e como conferir</b>
+        <span class="lente">CRM: 281239SP</span>
+        <p>Nome do médico e número do CRM com a sigla do estado. É uma das exigências da
+        Resolução CFM nº 2.381/2024, e é por aqui que a empresa confere: o número pode ser
+        consultado de graça no portal do Conselho Regional de Medicina, que mostra se o
+        registro existe e se está ativo.</p>
+      </div>
+    </li>
+    <li>
+      <span class="num">2</span>
+      <div>
+        <b>Quem é o paciente</b>
+        <span class="lente">CPF: 123.456.789-10</span>
+        <p>Seu nome completo e o seu CPF. É o que liga o documento a você, e sem isso a
+        empresa não tem como saber de quem é o atestado. No exemplo acima o número é
+        proposital: 123.456.789-10 não passa na conta dos dígitos verificadores, ou seja,
+        é um CPF que não pode existir.</p>
+      </div>
+    </li>
+    <li>
+      <span class="num">3</span>
+      <div>
+        <b>Quantos dias, e a partir de quando</b>
+        <span class="lente">NECESSITA DE 2 DIA(S) &hellip; A CONTAR DESTA DATA</span>
+        <p>O artigo 4º da Resolução 2.381/2024 exige que o atestado diga a quantidade de
+        dias de dispensa. O "a contar desta data" responde a outra dúvida comum: a contagem
+        começa no dia da consulta, não no dia em que você entrega o papel. O número de dias
+        é conclusão do médico depois de avaliar o caso, não é escolha do paciente nem tabela
+        pronta.</p>
+      </div>
+    </li>
+    <li>
+      <span class="num">4</span>
+      <div>
+        <b>O CID, que só aparece se você pedir</b>
+        <span class="lente">CID-10: J00</span>
+        <p>O diagnóstico codificado é opcional, e o padrão é o atestado sair sem ele. Pelo
+        artigo 5º, o médico só inclui por justa causa, por dever legal ou quando o próprio
+        paciente pede. Repare que logo abaixo o documento registra essa autorização: ela
+        existe justamente para provar que a escolha foi sua. Sem CID, o atestado continua
+        valendo igual.</p>
+      </div>
+    </li>
+    <li>
+      <span class="num">5</span>
+      <div>
+        <b>O rodapé que dá validade jurídica</b>
+        <span class="lente">assinado por meio de certificado digital &hellip; Lei 14.510/22</span>
+        <p>CNPJ da empresa, CRM-PJ e a menção ao certificado digital. No documento
+        eletrônico, a assinatura qualificada é o que substitui a caneta e o carimbo, e ela é
+        mais difícil de falsificar, porque pode ser conferida por qualquer um.</p>
+      </div>
+    </li>
+    <li>
+      <span class="num">6</span>
+      <div>
+        <b>O QR Code e o código de desbloqueio</b>
+        <span class="lente">Código de desbloqueio (paciente): 0000</span>
+        <p>É por aqui que a empresa confere a autenticidade sem precisar falar com a gente.
+        Vale repetir o aviso mais importante desta página: <b>entregue o arquivo PDF, não a
+        foto nem o print da tela</b>. A assinatura digital viaja dentro do arquivo, e a foto
+        deixa para trás exatamente a parte que prova que o documento é legítimo.</p>
+      </div>
+    </li>
+  </ol>
+</div>
 
 <h3>Como a empresa confere se o atestado é verdadeiro</h3>
 
