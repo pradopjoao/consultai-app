@@ -1,0 +1,16 @@
+{
+  "carrossel": "08",
+  "tom": "clara",
+  "tema": "Sua 1ª consulta sem stress",
+  "slides": [
+    {"tipo": "capa", "pos": "60% 32%", "tam": 27, "h": "Sua primeira consulta online, [sem stress]", "sub": "Cinco minutos de preparo fazem a conversa render."},
+    {"tipo": "segunda", "h": "Primeira consulta por vídeo? [Comece por aqui]", "painel": "Um passo a passo simples para chegar tranquilo e aproveitar cada minuto."},
+    {"tipo": "jogo", "icone": "relogio", "h": "Preparo é tempo bem usado", "painel": "Quem chega com tudo à mão não perde a consulta procurando a caixa do remédio ou o resultado do exame."},
+    {"tipo": "lista", "kick": "ANTES DE ENTRAR", "h": "Separe o que o médico vai perguntar", "itens": ["Desde quando o sintoma começou", "Remédios que você usa", "Exames recentes, se tiver"]},
+    {"tipo": "foto_meio", "kick": "TENHA À MÃO", "h": "Documento e lista de remédios", "pos": "45% 50%", "texto": "Um documento com foto e as caixas ou a receita dos remédios de uso contínuo."},
+    {"tipo": "lista", "kick": "O LUGAR", "h": "Um cantinho ajuda muito", "itens": ["Lugar calmo e com boa luz", "Celular carregado e internet estável", "Fone de ouvido, se tiver"]},
+    {"tipo": "mito", "mito": "Na consulta online não dá tempo de perguntar nada", "verdade": "Dá. Anotar as dúvidas antes ajuda a não esquecer nenhuma na hora da conversa."},
+    {"tipo": "resumo", "h": "Checklist da primeira consulta", "itens": [["Sintomas e desde quando", "ok"], ["Remédios e exames à mão", "ok"], ["Lugar calmo, celular carregado", "ok"], ["Dúvidas anotadas", "ok"]]},
+    {"tipo": "final", "pos": "62% 35%", "h": "Pronto, agora é só [conversar]", "sub": "Salva aqui pra quando for marcar a sua."}
+  ]
+}

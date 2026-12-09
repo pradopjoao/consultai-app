@@ -1,0 +1,16 @@
+{
+  "carrossel": "04",
+  "tom": "clara",
+  "tema": "Consulta online é consulta de verdade?",
+  "slides": [
+    {"tipo": "capa", "pos": "62% 30%", "tam": 27, "h": "Consulta online é [consulta de verdade?]", "sub": "A dúvida é justa. A resposta está nos próximos slides."},
+    {"tipo": "segunda", "h": "Médico de verdade, [do outro lado da tela]", "painel": "O que muda na consulta online é o caminho. O cuidado médico é o mesmo."},
+    {"tipo": "jogo", "icone": "pergunta", "h": "A desconfiança faz adiar", "painel": "Quem acha que vídeo não vale costuma esperar a dor piorar para ir ao médico. E esperar quase nunca ajuda."},
+    {"tipo": "lista", "kick": "O QUE É IGUAL", "h": "O que faz uma consulta ser consulta", "itens": ["Médico formado e com CRM ativo", "Conversa sobre a sua história", "Registro em prontuário"]},
+    {"tipo": "foto_meio", "kick": "COMO ACONTECE", "h": "Por vídeo, no horário marcado", "pos": "55% 50%", "texto": "Você conversa com o médico pelo celular. Receita e atestado saem quando indicado pelo médico."},
+    {"tipo": "lista", "kick": "O LIMITE", "h": "Quando o médico vai pedir presencial", "coral": true, "itens": ["Precisa examinar com as mãos", "Precisa de exame ou procedimento", "Sinal de urgência na conversa"]},
+    {"tipo": "mito", "mito": "Médico que atende por vídeo não é médico de verdade", "verdade": "É o mesmo médico, com o mesmo registro e a mesma responsabilidade. A telemedicina é regulamentada no Brasil."},
+    {"tipo": "resumo", "h": "Consulta de verdade tem", "itens": [["Médico com CRM ativo", "ok"], ["Escuta da sua história", "ok"], ["Prontuário e documento assinado", "ok"], ["Encaminhamento quando precisa", "mais"]]},
+    {"tipo": "final", "pos": "64% 30%", "h": "Cuidado de verdade, [onde você estiver]", "sub": "Salva aqui pra lembrar na próxima vez que pensar em adiar."}
+  ]
+}
