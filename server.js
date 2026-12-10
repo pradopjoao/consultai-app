@@ -841,8 +841,21 @@ function itemLista(texto) {
     '<td valign="top" style="padding:7px 10px 0 0"><div style="width:7px;height:7px;background:#0F766E;border-radius:2px;font-size:0;line-height:0">&nbsp;</div></td>' +
     '<td style="font-size:15px;line-height:1.6;color:#14333A">' + texto + '</td></tr></table>';
 }
-function linhaDado(rotulo, valor) {
-  return '<tr><td style="padding:5px 0;color:#5C7178;width:38%">' + rotulo + '</td><td>' + valor + '</td></tr>';
+/* Uma linha "rotulo | valor" das tabelas dos e-mails internos.
+   O terceiro argumento, opcional, poe um fio fino em cima da linha, para
+   separar blocos dentro da mesma tabela sem precisar de outra tabela.
+   O "padding" vem ANTES do fio de proposito: em CSS quem vem depois manda,
+   e o atalho "padding" apagaria o "padding-top" se viesse por ultimo. */
+function linhaDado(rotulo, valor, primeiraDoBloco) {
+  const borda = primeiraDoBloco ? 'border-top:1px solid #E3EFEC;padding-top:14px;' : '';
+  return '<tr><td style="padding:5px 0;color:#5C7178;width:38%;vertical-align:top;' + borda + '">' +
+    rotulo + '</td><td style="padding:5px 0;' + borda + '">' + valor + '</td></tr>';
+}
+function sexoPorExtenso(s) {
+  const v = String(s || '').trim().toUpperCase();
+  if (v === 'F') return 'Feminino';
+  if (v === 'M') return 'Masculino';
+  return '—';
 }
 function cardConsulta(p, protocolo) {
   return blocoLateral('Sua consulta',
@@ -955,15 +968,27 @@ async function avisarWhatsRecuperacao(m, qual) {
 }
 async function avisarNovaConsulta(p, protocolo, paymentId) {
   const dt = dataBR(p.slot.data);
+  /* A TABELA SEGUE A ORDEM DO CADASTRO DA PLATAFORMA DE PRESCRICAO, e nao
+     a ordem em que os campos aparecem no site. O pedido veio dai: cadastrar
+     o paciente a mao, copiando deste e-mail, campo por campo, sem pular
+     linha. Antes a tabela trazia so WhatsApp, e-mail e nascimento, e
+     faltava justamente o CPF, que e o primeiro campo que a plataforma pede.
+     O nascimento tambem saia no formato do banco, 1988-05-30, e agora sai
+     em 30/05/1988, que e o que se digita.                    (10/12/2026) */
+  const pac = p.paciente || {};
   const corpo = `
-    <p style="margin:0"><b>${escHtml(p.paciente.nome || '—')}</b> pagou e agendou:</p>
+    <p style="margin:0"><b>${escHtml(pac.nome || '—')}</b> pagou e agendou:</p>
     ${cardConsulta(p, protocolo)}
+    <p style="margin:20px 0 4px;font-size:12.5px;color:#5C7178;font-weight:bold;letter-spacing:.5px">DADOS DO PACIENTE</p>
     <table style="border-collapse:collapse;width:100%;font-size:15px">
-      <tr><td style="padding:5px 0;color:#5C7178">WhatsApp</td><td>${escHtml(p.paciente.telefone || '—')}</td></tr>
-      <tr><td style="padding:5px 0;color:#5C7178">E-mail</td><td>${escHtml(p.paciente.email || '—')}</td></tr>
-      <tr><td style="padding:5px 0;color:#5C7178">Nascimento</td><td>${escHtml(p.paciente.dataNascimento || '—')}</td></tr>
-      <tr><td style="padding:5px 0;color:#5C7178">Pagamento MP</td><td>${escHtml(String(paymentId))}</td></tr>
-      <tr><td style="padding:5px 0;color:#5C7178">Veio de</td><td>${escHtml(origemLegivel(p.origem))}</td></tr>
+      ${linhaDado('Nome completo', escHtml(pac.nome || '—'))}
+      ${linhaDado('CPF', escHtml(cpfFormatado(pac.cpf) || '—'))}
+      ${linhaDado('Nascimento', escHtml(pac.dataNascimento ? dataBR(pac.dataNascimento) : '—'))}
+      ${linhaDado('Sexo', sexoPorExtenso(pac.sexo))}
+      ${linhaDado('WhatsApp', escHtml(pac.telefone || '—'))}
+      ${linhaDado('E-mail', escHtml(pac.email || '—'))}
+      ${linhaDado('Pagamento MP', escHtml(String(paymentId)), true)}
+      ${linhaDado('Veio de', escHtml(origemLegivel(p.origem)))}
     </table>
     <p style="margin:16px 0 0;color:#5C7178;font-size:13px">Já está na agenda do Shosp. Abra a consulta e <b>confirme o paciente</b> para gerar o link da telemedicina.</p>
     ${botaoWhats(p.paciente.telefone, textoWhatsConfirmada(p.paciente.nome, p.slot.data, p.slot.horario), 'Enviar confirmação no WhatsApp')}`;
@@ -2102,8 +2127,15 @@ async function enviarLembreteWhats(m, paymentId) {
   const tel55 = tel.startsWith('55') ? tel : '55' + tel;
   const primeiro = String(m.nome || '').trim().split(/\s+/)[0] || 'paciente';
   const sala = process.env.SALA_LINK || '';
-  const msg = 'Olá, ' + primeiro + '! 👋 Aqui é o Dr. João Pedro, da Consultaí. Sua consulta por vídeo começa às '
-    + m.horario + '. ' + (sala ? ('Entre na sala por este link: ' + sala) : 'Segue o link da nossa sala de vídeo: ');
+  /* O link vai SOZINHO numa linha.                           (10/12/2026)
+     No WhatsApp, link colado no fim de um paragrafo grande some no meio do
+     texto e, dependendo do que vem depois, a pontuacao entra no endereco.
+     Numa linha propria ele vira um toque. */
+  const msg = 'Olá, ' + primeiro + '! 👋 Aqui é o Dr. João Pedro, da Consultaí.\n\n'
+    + 'Sua consulta por vídeo começa às ' + m.horario + '.\n\n'
+    + (sala
+        ? ('Entre na sala por este link:\n' + sala + '\n\nSe não conseguir abrir, me chame por aqui.')
+        : 'Segue o link da nossa sala de vídeo: ');
   const wa = 'https://wa.me/' + tel55 + '?text=' + encodeURIComponent(msg);
   const corpo = `
     <p style="margin:0 0 8px"><b>${m.nome || '—'}</b> · hoje às <b>${m.horario}</b> · ${m.telefone || '—'}</p>
