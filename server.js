@@ -17,6 +17,8 @@ const fs = require('fs');   // só para gravar as marcações da recuperação d
 // Publicação automática no Instagram. Módulo à parte, nasce desligado
 // (IG_PUBLICAR_ATIVO=false). Veja instagram.js.
 const { montarInstagram, estadoInstagram } = require('./instagram');
+// Agenda própria no lugar do Shosp. Nasce desligada (AGENDA_DESTINO). Veja agenda-clinica.js.
+const clinica = require('./agenda-clinica');
 const app = express();
 /* O /api/contato recebe anexo, entao precisa de um corpo maior que o padrao.
    ISTO PRECISA VIR ANTES do express.json() geral: o primeiro que casar com a
@@ -1005,7 +1007,9 @@ async function avisarNovaConsulta(p, protocolo, paymentId) {
       ${linhaDado('Pagamento MP', escHtml(String(paymentId)), true)}
       ${linhaDado('Veio de', escHtml(origemLegivel(p.origem)))}
     </table>
-    <p style="margin:16px 0 0;color:#5C7178;font-size:13px">Já está na agenda do Shosp. Abra a consulta e <b>confirme o paciente</b> para gerar o link da telemedicina.</p>
+    ${p.salaUrl
+      ? `<p style="margin:16px 0 0;color:#5C7178;font-size:13px">Já está na agenda da plataforma, em clinica.vemconsultai.com.br. O paciente recebeu o link da sala por e-mail: <a href="${escHtml(p.salaUrl)}" style="color:#0F766E">${escHtml(p.salaUrl)}</a></p>`
+      : `<p style="margin:16px 0 0;color:#5C7178;font-size:13px">Já está na agenda do Shosp. Abra a consulta e <b>confirme o paciente</b> para gerar o link da telemedicina.</p>`}
     ${botaoWhats(p.paciente.telefone, textoWhatsConfirmada(p.paciente.nome, p.slot.data, p.slot.horario), 'Enviar confirmação no WhatsApp')}`;
   try {
     if (await enviarEmail(NOTIF_EMAIL_TO || NOTIF_EMAIL_FROM, 'Nova consulta: ' + dt + ' às ' + p.slot.horario + ' — ' + (p.paciente.nome || 'paciente'), emailShell('Nova consulta confirmada', corpo))) {
@@ -1019,7 +1023,9 @@ async function confirmarPaciente(p, protocolo) {
   const corpo = `
     <p style="margin:0">Olá, <b>${escHtml((p.paciente.nome || '').split(' ')[0])}</b>! Seu pagamento foi aprovado e sua consulta está marcada.</p>
     ${cardConsulta(p, protocolo)}
-    ${itemLista('O <b>link da videochamada</b> chega no seu WhatsApp pouco antes do horário.')}
+    ${p.salaUrl
+      ? itemLista('Na hora da consulta, entre pela <b>sala da videochamada</b>: <a href="' + escHtml(p.salaUrl) + '" style="color:#0F766E;font-weight:bold">' + escHtml(p.salaUrl) + '</a>. Ela abre 15 minutos antes, e o link é só seu.')
+      : itemLista('O <b>link da videochamada</b> chega no seu WhatsApp pouco antes do horário.')}
     ${itemLista('Esteja num lugar tranquilo e com boa internet.')}
     ${itemLista('Tenha em mãos seus exames ou receitas anteriores, se tiver.')}
     <p style="margin:12px 0 0;color:#5C7178;font-size:13px">Precisa reagendar? É só chamar no WhatsApp <a href="https://wa.me/5511976544002" style="color:#0F766E;text-decoration:none"><b>(11) 97654-4002</b></a>.</p>`;
@@ -1413,6 +1419,7 @@ async function efetivarAgendamento(paymentId) {
           // de 13/11/2026, que não têm estes dois campos.
           marca: m.marca || 'consultai',
           preco: m.preco || PRECO,
+          consultaId: m.consultaid ? String(m.consultaid) : '',
           booked: false,
         };
         pendentes.set(String(paymentId), p);
@@ -1434,7 +1441,14 @@ async function efetivarAgendamento(paymentId) {
   agendando.add(String(paymentId));
   let r;
   try {
-    r = await agendarNoShosp(p, 'pagamento ' + paymentId);
+    /* Reserva feita na agenda própria? Confirma lá. Reservas antigas, de
+       antes da troca, continuam indo para o Shosp.          (11/12/2026) */
+    if (p.consultaId) {
+      r = await clinica.confirmarPagamento(p.consultaId, paymentId, p.preco || PRECO);
+      p.salaUrl = r.salaUrl;
+    } else {
+      r = await agendarNoShosp(p, 'pagamento ' + paymentId);
+    }
   } catch (e) {
     agendando.delete(String(paymentId)); // libera para nova tentativa
     // REDE DE SEGURANÇA: paciente pagou mas o Shosp recusou (ex.: colisão de horário
@@ -1483,7 +1497,8 @@ app.get('/api/horarios', async (req, res) => {
   try {
     const { dataInicial, dias = '14' } = req.query;
     if (!dataInicial) return res.status(400).json({ ok: false, erro: 'informe dataInicial' });
-    const data = await shosp('/agenda/get/', {
+    const daClinica = clinica.ligada();
+    const data = daClinica ? await clinica.horarios(dataInicial, dias) : await shosp('/agenda/get/', {
       codigoUnidade: COD_UNIDADE,
       codigoPrestador: COD_PRESTADOR,
       dataInicial,
@@ -1495,7 +1510,7 @@ app.get('/api/horarios', async (req, res) => {
     const sp = new Date(Date.now() - 3 * 3600 * 1000 + MARGEM_MIN * 60 * 1000);
     const hojeSP = sp.toISOString().slice(0, 10);
     const horaMin = sp.toISOString().slice(11, 16);
-    const slots = normalizarHorarios(data)
+    const slots = (daClinica ? data : normalizarHorarios(data))
       .filter(s => String(s.data) > hojeSP || (String(s.data) === hojeSP && String(s.horario) >= horaMin))
       .filter(s => !estaTravado(s.data, s.horario)); // esconde APENAS o horário reservado em checkout
     res.json({ ok: true, slots });
@@ -1552,11 +1567,23 @@ app.post('/api/checkout', rateLimit(8, 10 * 60 * 1000), async (req, res) => {
        todo o resto lê de volta do metadata do pagamento. */
     const marca = marcaDoPedido(req);
     const preco = precoDaMarca(marca);
+    /* Agenda própria: segura o horário ANTES de gerar o Pix.   (11/12/2026)
+       Se alguém pegou o horário nesse meio-tempo, o paciente escolhe outro
+       e nenhum Pix é gerado. */
+    let consultaId = '';
+    if (clinica.ligada()) {
+      try {
+        consultaId = String((await clinica.reservar({ marca, paciente: { nome, cpf, telefone, email, dataNascimento }, data, horario })).consulta_id);
+      } catch (e) {
+        if (e.status === 409) return res.status(409).json({ ok: false, erro: 'Esse horário acabou de ser reservado. Escolha outro, por favor.' });
+        throw e;
+      }
+    }
     const idem = 'consultai-' + Date.now() + '-' + Math.floor(Math.random() * 1e6);
     const pay = await mpCriarPix({
       valor: preco, email, nome, idem,
       // fbp/fbc/ip/ua viajam no metadata p/ sobreviver a um reinício do servidor
-      metadata: { nome, cpf, telefone, email, datanascimento: dataNascimento, sexo, data, horario, codigohorario: codigoHorario, fbp, fbc, ip, ua: ua.slice(0, 250), gclid, wbraid, gbraid, marca, preco, origem },
+      metadata: { nome, cpf, telefone, email, datanascimento: dataNascimento, sexo, data, horario, codigohorario: codigoHorario, fbp, fbc, ip, ua: ua.slice(0, 250), gclid, wbraid, gbraid, marca, preco, origem, consultaid: consultaId },
     });
     pendentes.set(String(pay.id), {
       paciente: { nome, cpf, telefone, email, dataNascimento, sexo },
@@ -1565,6 +1592,7 @@ app.post('/api/checkout', rateLimit(8, 10 * 60 * 1000), async (req, res) => {
       origem,
       marca,
       preco,
+      consultaId,
       booked: false,
     });
     travar(data, horario); // reserva SÓ este horário por 12 min — some da lista dos outros
@@ -2148,7 +2176,12 @@ async function enviarLembreteWhats(m, paymentId) {
   const tel = String(m.telefone || '').replace(/\D/g, '');
   const tel55 = tel.startsWith('55') ? tel : '55' + tel;
   const primeiro = String(m.nome || '').trim().split(/\s+/)[0] || 'paciente';
-  const sala = process.env.SALA_LINK || '';
+  // Na agenda própria cada paciente tem a sala dele; senão, o link fixo de antes.
+  let sala = process.env.SALA_LINK || '';
+  if (m.consultaid) {
+    try { sala = (await clinica.salaDoPagamento(paymentId)) || sala; }
+    catch (e) { console.error('[lembrete] sem link da sala na agenda própria: ' + e.message); }
+  }
   /* O link vai SOZINHO numa linha.                           (10/12/2026)
      No WhatsApp, link colado no fim de um paragrafo grande some no meio do
      texto e, dependendo do que vem depois, a pontuacao entra no endereco.

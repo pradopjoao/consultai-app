@@ -64,3 +64,22 @@ no navegador — ele roda com dados de exemplo (sem Shosp/Pix).
 A leitura dos horários do Shosp (`/agenda/get/`) foi feita de forma defensiva, porque
 a forma exata do JSON só dá para confirmar com uma chamada real. Se na hora do teste os
 horários não aparecerem, me mande um exemplo da resposta do Shosp que eu ajusto em 1 linha.
+
+## Agenda própria no lugar do Shosp (11/12/2026)
+
+A página `/agendamento` continua igual. Muda só para onde vão os horários e a marcação: em vez do Shosp, a agenda da plataforma própria (clinica.vemconsultai.com.br). O código está em `agenda-clinica.js` e **nasce desligado**.
+
+Para ligar, crie no painel do Render deste site:
+
+- `AGENDA_DESTINO` = `clinica`
+- `CLINICA_API_URL` = `https://clinica.vemconsultai.com.br`
+- `CLINICA_SITE_KEY` = a `SITE_API_KEY` gerada no Render da plataforma
+
+Com isso:
+
+1. Os horários vêm da agenda própria (o que o médico abriu em Horários e agenda).
+2. Ao gerar o Pix, o horário fica reservado na plataforma; se alguém pegou antes, o paciente escolhe outro e nenhum Pix é gerado.
+3. Pix aprovado: a consulta vira paga e o paciente recebe por e-mail o link da sala dele (`/sala/<código>`), que abre 15 minutos antes.
+4. O lembrete de 10 minutos usa o link da sala daquele paciente.
+
+Para voltar ao Shosp, apague `AGENDA_DESTINO`. Pagamentos que começaram no Shosp terminam no Shosp, mesmo depois da troca.
