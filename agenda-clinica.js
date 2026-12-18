@@ -75,6 +75,17 @@ async function salaDoPagamento(paymentId) {
   const r = await chama('GET', '/pagamentos/' + encodeURIComponent(String(paymentId)));
   return r.codigo_sala ? salaUrl(r.codigo_sala) : '';
 }
+/* O programa de indicação está ligado na plataforma?        (18/12/2026)
+   Perguntar com um código vazio: desligado responde "desligado", ligado
+   responde "inválido". Guardado 5 minutos para não pesar na plataforma. */
+let memoInd = { em: 0, v: false };
+async function indicacaoAtiva() {
+  if (!ligada()) return false;
+  if (Date.now() - memoInd.em < 5 * 60 * 1000) return memoInd.v;
+  try { const r = await chama('POST', '/indicacao/conferir', { codigo: '' }); memoInd = { em: Date.now(), v: r.motivo !== 'desligado' }; }
+  catch (e) { memoInd = { em: Date.now() - 4 * 60 * 1000, v: false }; }
+  return memoInd.v;
+}
 const salaUrl = codigo => base() + '/sala/' + encodeURIComponent(codigo);
 
-module.exports = { ligada, horarios, reservar, confirmarPagamento, salaDoPagamento, inicioDe, noRelogioSP };
+module.exports = { ligada, indicacaoAtiva, horarios, reservar, confirmarPagamento, salaDoPagamento, inicioDe, noRelogioSP };

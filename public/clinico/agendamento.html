@@ -145,6 +145,7 @@ fbq('init','1369928625011386');fbq('track','PageView');
   .form .erro{margin:5px 0 0;font-size:12.5px;font-weight:700;color:#9A2A12;line-height:1.45}
   .form .dica{margin:5px 0 0;font-size:12.5px;color:#5C7178;line-height:1.45}
   .form .dica b{color:#0F6B63}
+  .form .temcod{background:none;border:0;padding:0;font:inherit;font-size:13px;font-weight:700;color:var(--teal);cursor:pointer;text-align:left;align-self:flex-start}
   .form .dica button{background:none;border:0;padding:0;margin-left:4px;font:inherit;
     font-weight:800;color:#0F6B63;text-decoration:underline;cursor:pointer}
   .form input[aria-invalid="true"],.form select[aria-invalid="true"]{border-color:#C96F56;background:#FFF8F6}
@@ -228,7 +229,7 @@ const FORCAR_PIX = /[?&]pix=1(&|$)/.test(location.search);
 /* Código de indicação do link (?indicacao=ABC123).          (18/12/2026)
    Fica guardado nesta aba, para não se perder se a pessoa recarregar a
    página. Quem confere e decide o desconto é o servidor; aqui só se leva. */
-const COD_INDICACAO=(function(){try{const v=(new URLSearchParams(location.search).get('indicacao')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
+let COD_INDICACAO=(function(){try{const v=(new URLSearchParams(location.search).get('indicacao')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
   if(v.length>=4){sessionStorage.setItem('cs_ind',v);return v;}return sessionStorage.getItem('cs_ind')||'';}catch(e){return '';}})();
 const escInd=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const API = '';  // vazio = mesmo domínio. Ex.: 'https://api.consultai.app.br'
@@ -508,6 +509,16 @@ function formCadastro(pre){
     <div><label>Data de nascimento <span class="req">*</span></label><input id="f_nasc" inputmode="numeric" placeholder="dd/mm/aaaa" oninput="this.value=maskData(this.value)"><p class="erro" id="e_nasc" hidden></p></div>
     <div><label>Sexo <span class="req">*</span></label><select id="f_sexo"><option value="">Selecione</option><option value="F">Feminino</option><option value="M">Masculino</option></select><p class="erro" id="e_sexo" hidden></p></div>`;
   chat.appendChild(f);scroll();
+  /* Código de indicação: escondido atrás de um link pequeno, e só com o
+     programa ligado. Campo de cupom à vista faz quem não tem sair para
+     procurar um.                                          (18/12/2026) */
+  const blocoInd=document.createElement('div');blocoInd.id='b_ind';f.appendChild(blocoInd);
+  const campoInd=v=>{blocoInd.innerHTML='<label>Código de indicação</label><input id="f_ind" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="Ex.: ABC123"><p class="erro" id="e_ind" hidden></p>';
+    if(v) document.getElementById('f_ind').value=v;};
+  if(COD_INDICACAO) campoInd(COD_INDICACAO);
+  else api('/api/indicacao/ativa').then(r=>{ if(!r||!r.ativa||document.getElementById('f_ind')) return;
+    const b=document.createElement('button');b.type='button';b.className='temcod';b.textContent='Tenho um código de indicação';
+    b.onclick=()=>{campoInd('');document.getElementById('f_ind').focus();};blocoInd.appendChild(b);}).catch(()=>{});
   const consent=document.createElement('div');consent.className='foot';consent.style.cssText='text-align:left;padding:2px 4px 0;line-height:1.5';
   consent.innerHTML='🔒 Seus dados são usados apenas para o seu atendimento. Ao continuar, você concorda com a <a href="/privacidade" target="_blank" style="color:var(--teal);font-weight:700;text-decoration:none">Política de Privacidade</a>.';
   chat.appendChild(consent);scroll();
@@ -529,12 +540,16 @@ function formCadastro(pre){
       dataNascimento:(a&&m&&a.length===4)?`${a}-${m.padStart(2,'0')}-${d.padStart(2,'0')}`:'',sexo:g('f_sexo')};
     /* Todos os campos sao conferidos de uma vez, e nao um por vez: assim a
        pessoa ve tudo o que falta numa olhada so.              (02/12/2026) */
-    const ruins=[confNome(1),confCpf(1),confTel(1),confEmail(1),confNasc(1),confSexo(1)];
+    const fi=document.getElementById('f_ind');
+    const codDig=fi?fi.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12):'';
+    const ruimInd=fi?aviso('f_ind','e_ind',!!fi.value.trim()&&codDig.length<4,'Confira o código: ele tem letras e números, como ABC123.'):false;
+    const ruins=[confNome(1),confCpf(1),confTel(1),confEmail(1),confNasc(1),confSexo(1),ruimInd];
     if(ruins.some(Boolean)){
       const primeiro=document.querySelector('.form [aria-invalid="true"]');
       if(primeiro){ primeiro.focus(); primeiro.scrollIntoView({block:'center',behavior:'smooth'}); }
       return;
     }
+    if(fi){ COD_INDICACAO=codDig; try{ codDig?sessionStorage.setItem('cs_ind',codDig):sessionStorage.removeItem('cs_ind'); }catch(e){} }
     salvarPaciente(p);
     state.paciente=p;me(p.nome);clearBar();payment();
   };

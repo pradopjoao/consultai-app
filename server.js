@@ -1518,6 +1518,12 @@ app.get('/api/horarios', async (req, res) => {
     res.status(500).json({ ok: false, erro: e.message });
   }
 });
+// A página só mostra "Tenho um código de indicação" com o programa ligado.  (18/12/2026)
+app.get('/api/indicacao/ativa', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ ativa: await clinica.indicacaoAtiva().catch(() => false) });
+});
+
 app.post('/api/checkout', rateLimit(8, 10 * 60 * 1000), async (req, res) => {
   try {
     const { nome, cpf, telefone, email, dataNascimento, sexo, data, horario, codigoHorario } = req.body;
