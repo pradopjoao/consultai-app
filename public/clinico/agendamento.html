@@ -225,6 +225,12 @@ const DEMO = false;
    Quando tudo normalizar, esta linha e os outros trechos marcados com
    "PLANO B TEMPORARIO" podem ser removidos. */
 const FORCAR_PIX = /[?&]pix=1(&|$)/.test(location.search);
+/* Código de indicação do link (?indicacao=ABC123).          (18/12/2026)
+   Fica guardado nesta aba, para não se perder se a pessoa recarregar a
+   página. Quem confere e decide o desconto é o servidor; aqui só se leva. */
+const COD_INDICACAO=(function(){try{const v=(new URLSearchParams(location.search).get('indicacao')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
+  if(v.length>=4){sessionStorage.setItem('cs_ind',v);return v;}return sessionStorage.getItem('cs_ind')||'';}catch(e){return '';}})();
+const escInd=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const API = '';  // vazio = mesmo domínio. Ex.: 'https://api.consultai.app.br'
 const state = { date:null, time:null, codigoHorario:null, paciente:{} };
 const slotsByDate = {};
@@ -543,6 +549,7 @@ async function payment(){
       else{
         const r=await api('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},
           body:JSON.stringify({...state.paciente,data:state.date,horario:state.time,codigoHorario:state.codigoHorario,
+            codigoIndicacao:COD_INDICACAO,
             forcarPix:FORCAR_PIX, /* PLANO B TEMPORARIO */
             _fbp:getCookie('_fbp'),_fbc:getCookie('_fbc'),fbclid:getFbclid(),pageUrl:location.href})});
         pay=r;
@@ -568,10 +575,14 @@ async function payment(){
         return; /* sem polling: a confirmação é feita a mão */
       }
       /* fim do trecho do PLANO B TEMPORARIO */
-      bot('Falta só o pagamento da consulta, <b>R$ 29,60 no Pix</b>, aprovação na hora:');
+      const valorPix=Number(pay.valor)||29.60,valorBR=valorPix.toFixed(2).replace('.',',');
+      const ind=pay.indicacao;
+      if(ind&&ind.aceito) bot((ind.motivo==='credito_indicacao'?'Você tem crédito de indicação':'Seu código de indicação valeu')+': <b>R$ '+Number(ind.desconto).toFixed(2).replace('.',',')+' de desconto</b>, já no Pix.');
+      else if(ind&&ind.mensagem&&COD_INDICACAO) bot(escInd(ind.mensagem)+' O Pix vai com o valor normal.');
+      bot('Falta só o pagamento da consulta, <b>R$ '+valorBR+' no Pix</b>, aprovação na hora:');
       const box=document.createElement('div');box.className='pixbox';
-      box.innerHTML='<div class="v">Apenas: R$ 29,60</div><div style="font-size:13px;color:var(--mut)">Pix • aprovação imediata</div>'+
-        (pay.qrBase64?('<img alt="QR Code do Pix de R$ 29,60 para pagar a consulta" src="data:image/png;base64,'+pay.qrBase64+'">'):'')+
+      box.innerHTML='<div class="v">Apenas: R$ '+valorBR+'</div><div style="font-size:13px;color:var(--mut)">Pix • aprovação imediata</div>'+
+        (pay.qrBase64?('<img alt="QR Code do Pix de R$ '+valorBR+' para pagar a consulta" src="data:image/png;base64,'+pay.qrBase64+'">'):'')+
         '<div class="code">'+(pay.copiaECola||'')+'</div>'+
         '<button class="copy" id="cp">Copiar código Pix</button>';
       chat.appendChild(box);scroll();
@@ -581,7 +592,7 @@ async function payment(){
       seg.innerHTML='🔒 Pagamento processado pelo <b>Mercado Pago</b>. No seu banco aparece o nome <b>OCTA HEALTH</b>, a empresa responsável pelo Clínico Geral Online e pela <b>Consultaí</b>.<span class="cnpj">CNPJ 64.412.466/0001-87 · CRM-PJ 1043447/SP</span>';
       chat.appendChild(seg);scroll();
       // gerou o Pix — mesmo eventID do servidor ('ic_'+paymentId) p/ deduplicar
-      if(window.fbq) fbq('track','InitiateCheckout',{value:29.60,currency:'BRL'}, pay.paymentId?{eventID:'ic_'+pay.paymentId}:undefined);
+      if(window.fbq) fbq('track','InitiateCheckout',{value:valorPix,currency:'BRL'}, pay.paymentId?{eventID:'ic_'+pay.paymentId}:undefined);
       document.getElementById('cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(pay.copiaECola||'');document.getElementById('cp').textContent='Copiado ✓';};
       clearBar();
       const btn=document.createElement('button');btn.className='btn coral';btn.textContent= DEMO?'Simular pagamento':'Já paguei';

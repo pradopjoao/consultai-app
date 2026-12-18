@@ -1566,14 +1566,27 @@ app.post('/api/checkout', rateLimit(8, 10 * 60 * 1000), async (req, res) => {
        Decidido aqui e só aqui. Daqui para a frente ninguém recalcula:
        todo o resto lê de volta do metadata do pagamento. */
     const marca = marcaDoPedido(req);
-    const preco = precoDaMarca(marca);
+    const precoCheio = precoDaMarca(marca);
+    let preco = precoCheio;
+    /* Código de indicação, lido do "?indicacao=" do link.      (18/12/2026)
+       Só vale na agenda própria: é ela que confere o código e decide o
+       desconto (nunca mais da metade). Com o Shosp o código é ignorado.
+       Sem código, a plataforma acha pelo CPF o crédito de quem já indicou
+       alguém e o desconta do mesmo jeito. */
+    const codigoIndicacao = String(req.body.codigoIndicacao || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+    let indicacao = null;
     /* Agenda própria: segura o horário ANTES de gerar o Pix.   (11/12/2026)
        Se alguém pegou o horário nesse meio-tempo, o paciente escolhe outro
        e nenhum Pix é gerado. */
     let consultaId = '';
     if (clinica.ligada()) {
       try {
-        consultaId = String((await clinica.reservar({ marca, paciente: { nome, cpf, telefone, email, dataNascimento }, data, horario })).consulta_id);
+        const reserva = await clinica.reservar({ marca, paciente: { nome, cpf, telefone, email, dataNascimento }, data, horario,
+          codigoIndicacao: codigoIndicacao.length >= 4 ? codigoIndicacao : null, precoCentavos: Math.round(precoCheio * 100) });
+        consultaId = String(reserva.consulta_id);
+        const desconto = Math.max(0, Math.min(Number(reserva.desconto_centavos) || 0, Math.floor(precoCheio * 100 / 2)));
+        if (desconto) preco = (Math.round(precoCheio * 100) - desconto) / 100;
+        if (desconto || reserva.codigo_recusado) indicacao = { desconto: desconto / 100, aceito: !!desconto, motivo: reserva.desconto_motivo || null, mensagem: String(reserva.mensagem_indicacao || '').slice(0, 200) };
       } catch (e) {
         if (e.status === 409) return res.status(409).json({ ok: false, erro: 'Esse horário acabou de ser reservado. Escolha outro, por favor.' });
         throw e;
@@ -1606,7 +1619,7 @@ app.post('/api/checkout', rateLimit(8, 10 * 60 * 1000), async (req, res) => {
       (origem ? ', veio do artigo ' + origem : '') + ')');
     // Início de agendamento pela CAPI (mesmo id do pixel: 'ic_'+pay.id → sem duplicar).
     enviarEventoCapi('InitiateCheckout', 'ic_' + pay.id, { nome, cpf, telefone, email }, tracking, { value: Number(preco) }).catch(() => {});
-    res.json({ ok: true, paymentId: pay.id, copiaECola: pay.copiaECola, qrBase64: pay.qrBase64, ticketUrl: pay.ticketUrl, valor: Number(preco) });
+    res.json({ ok: true, paymentId: pay.id, copiaECola: pay.copiaECola, qrBase64: pay.qrBase64, ticketUrl: pay.ticketUrl, valor: Number(preco), precoCheio: Number(precoCheio), indicacao });
   } catch (e) {
     res.status(500).json({ ok: false, erro: e.message });
   }

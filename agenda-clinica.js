@@ -48,10 +48,13 @@ async function horarios(dataInicial, dias) {
 }
 
 // Segura o horário enquanto o Pix não é pago (a plataforma solta sozinha se ninguém pagar).
-async function reservar({ marca, paciente, data, horario }) {
+// Com código de indicação, a plataforma confere e devolve o desconto (desconto_centavos).
+async function reservar({ marca, paciente, data, horario, codigoIndicacao = null, precoCentavos = null }) {
   return chama('POST', '/reservas', {
     marca: marca === 'clinico' ? 'clinico_geral' : 'consultai',
     inicio: inicioDe(data, horario),
+    codigo_indicacao: codigoIndicacao || undefined,
+    preco_centavos: precoCentavos || undefined,
     paciente: {
       nome: paciente.nome, cpf: paciente.cpf || null, telefone: paciente.telefone || null,
       email: paciente.email || null, nascimento: paciente.dataNascimento || null,
