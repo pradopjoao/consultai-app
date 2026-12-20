@@ -424,11 +424,26 @@ app.use(express.static(path.join(__dirname, 'public'), {
 }));
 // Rate limit simples em memória (sem dependência) — protege contra abuso/spam
 const _rl = new Map();
+/* IP de quem visita.                                       (auditoria 20/12/2026)
+   O primeiro endereço do X-Forwarded-For é escrito pelo próprio visitante, então
+   não serve sozinho para o limite de tentativas. O Render passa pela Cloudflare,
+   que grava o endereço real em CF-Connecting-IP e substitui o que vier de fora.
+   Sem esse cabeçalho, fica como era antes. */
+function ipDoCliente(req) {
+  const cf = String(req.headers['cf-connecting-ip'] || '').trim();
+  if (cf) return cf;
+  return String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+}
 function rateLimit(max, windowMs) {
   return (req, res, next) => {
-    const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+    const ip = ipDoCliente(req);
     const key = ip + '|' + req.path;
     const now = Date.now();
+    // Teto para todos os visitantes juntos: quem troca de endereço a cada pedido também para aqui.
+    const g = _rl.get('*|' + req.path);
+    const ge = (!g || now > g.reset) ? { count: 0, reset: now + windowMs } : g;
+    _rl.set('*|' + req.path, ge);
+    if (++ge.count > max * 5) return res.status(429).json({ ok: false, erro: 'Muitas tentativas. Aguarde alguns minutos.' });
     let e = _rl.get(key);
     if (!e || now > e.reset) { e = { count: 0, reset: now + windowMs }; _rl.set(key, e); }
     e.count++;
@@ -1453,7 +1468,7 @@ async function alertarFalhaAgendamento(p, paymentId, motivo) {
       <p style="margin:0 0 12px;color:#9a2a12;font-weight:bold">Um paciente PAGOU mas a consulta não entrou na agenda. Resolva manualmente e entre em contato com ele.</p>
       <table style="border-collapse:collapse;width:100%;font-size:15px">
         <tr><td style="padding:5px 0;color:#5C7178">Paciente</td><td><b>${escHtml(p.paciente.nome || '—')}</b></td></tr>
-        <tr><td style="padding:5px 0;color:#5C7178">Horário desejado</td><td>${dataBR(p.slot.data)} · ${p.slot.horario}</td></tr>
+        <tr><td style="padding:5px 0;color:#5C7178">Horário desejado</td><td>${escHtml(dataBR(p.slot.data))} · ${escHtml(p.slot.horario)}</td></tr>
         <tr><td style="padding:5px 0;color:#5C7178">WhatsApp</td><td>${escHtml(p.paciente.telefone || '—')}</td></tr>
         <tr><td style="padding:5px 0;color:#5C7178">E-mail</td><td>${escHtml(p.paciente.email || '—')}</td></tr>
         <tr><td style="padding:5px 0;color:#5C7178">Pagamento MP</td><td>${paymentId}</td></tr>
@@ -1493,6 +1508,13 @@ app.post('/api/checkout', rateLimit(8, 10 * 60 * 1000), async (req, res) => {
     const { nome, cpf, telefone, email, dataNascimento, sexo, data, horario, codigoHorario } = req.body;
     if (!nome || !email || !data || !horario || codigoHorario == null) {
       return res.status(400).json({ ok: false, erro: 'dados incompletos' });
+    }
+    if (!/^\d{4}-\d\d-\d\d$/.test(String(data)) || !/^\d\d:\d\d$/.test(String(horario))) {
+      return res.status(400).json({ ok: false, erro: 'horário inválido' });
+    }
+    // Horário já reservado por outro paciente que está pagando: não cobra o segundo. (auditoria 20/12/2026)
+    if (estaTravado(data, horario)) {
+      return res.status(409).json({ ok: false, erro: 'Esse horário acabou de ser reservado. Escolha outro.' });
     }
     /* Conferência de CPF e e-mail também aqui.                (02/12/2026)
        Até hoje ela existia só no navegador, e navegador se desliga. Estas
@@ -2138,7 +2160,7 @@ async function enviarLembreteWhats(m, paymentId) {
         : 'Segue o link da nossa sala de vídeo: ');
   const wa = 'https://wa.me/' + tel55 + '?text=' + encodeURIComponent(msg);
   const corpo = `
-    <p style="margin:0 0 8px"><b>${m.nome || '—'}</b> · hoje às <b>${m.horario}</b> · ${m.telefone || '—'}</p>
+    <p style="margin:0 0 8px"><b>${escHtml(m.nome || '—')}</b> · hoje às <b>${escHtml(m.horario)}</b> · ${escHtml(m.telefone || '—')}</p>
     <p style="margin:0 0 18px;color:#5C7178;font-size:13.5px">Toque no botão: o WhatsApp abre com a mensagem pronta pro paciente${sala ? ' (link da sala já incluído)' : ' — só colar o link da sala do Shosp'}.</p>
     <a href="${wa}" style="display:inline-block;background:#25D366;color:#fff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:10px;font-size:16px">Enviar WhatsApp pro paciente</a>`;
   await enviarEmail(NOTIF_EMAIL_TO || NOTIF_EMAIL_FROM, 'Consulta em ~10 min: ' + m.horario + ' — ' + (m.nome || ''), emailShell('Consulta começando em ~10 minutos', corpo, '#FF6B4A'));
