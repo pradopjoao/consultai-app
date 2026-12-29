@@ -588,7 +588,12 @@ async function payment(){
       const btn=document.createElement('button');btn.className='btn coral';btn.textContent= DEMO?'Simular pagamento':'Já paguei';
       btn.onclick=()=>{ btn.disabled=true;btn.textContent='Confirmando…'; aguardarPagamento(pay.paymentId,btn); };
       actionbar.appendChild(btn);
-      if(!DEMO) iniciarPolling(pay.paymentId);
+      if(!DEMO){
+        guarda(PIX_KEY,{paymentId:pay.paymentId,copiaECola:pay.copiaECola||'',valor:valorPix,date:state.date,time:state.time,
+          nome:state.paciente.nome||'',email:state.paciente.email||'',telefone:state.paciente.telefone||''});
+        window.addEventListener('beforeunload',avisoSaida);
+        iniciarPolling(pay.paymentId);
+      }
     }catch(e){ err('Não consegui gerar o Pix ('+e.message+'). Tente novamente.'); }
   });
 }
@@ -607,12 +612,16 @@ function concluir(protocolo, agendado){
   if(concluido) return; // já concluído nesta sessão: evita Purchase e confirmação duplicados
   concluido=true;
   clearBar();
+  window.removeEventListener('beforeunload',avisoSaida);
+  esquece(PIX_KEY);
+  if(!RESTAURADO&&!DEMO) guarda(CONF_KEY,{protocolo:protocolo||'',agendado:agendado,date:state.date,time:state.time,
+    nome:state.paciente.nome||'',email:state.paciente.email||'',telefone:state.paciente.telefone||''});
   // Evento de CONVERSÃO: paciente pagou. É isso que o Meta usa para otimizar os anúncios.
   // eventID atrelado ao protocolo dá uma 2ª camada de dedupe do lado da Meta.
-  if(window.fbq) fbq('track','Purchase',{value:29.60,currency:'BRL',content_name:'Consulta com clínico geral online'}, protocolo?{eventID:'purchase_'+protocolo}:undefined);
+  if(window.fbq&&!RESTAURADO) fbq('track','Purchase',{value:29.60,currency:'BRL',content_name:'Consulta com clínico geral online'}, protocolo?{eventID:'purchase_'+protocolo}:undefined);
   // Conversão do Google Ads (mesma venda). transaction_id evita contagem dupla se a página recarregar.
   // O user_data alimenta as "conversões otimizadas" (Google criptografa no navegador).
-  if(window.gtag){
+  if(window.gtag&&!RESTAURADO){
     gtag('set','user_data',{email:(state.paciente.email||''),phone_number:telE164(state.paciente.telefone)});
     gtag('event','conversion',{
       'send_to':'AW-18333144388/Q9_hCLHFh9McEMSq9qVE',
@@ -636,7 +645,62 @@ function concluir(protocolo, agendado){
     chat.appendChild(foot);scroll();
   });
 }
-start();
+/* ---- Recarregou a página sem querer (queixa de pacientes, pedido do João em 29/12) ----
+   O Pix gerado e a consulta confirmada ficam guardados neste aparelho por algumas horas. Ao recarregar,
+   a conversa volta ao Pix (ou à confirmação, com o protocolo) em vez de começar do zero, e quem já pagou
+   vê na hora que está tudo certo. Nada vai para outro lugar: fica só no navegador da pessoa. */
+const PIX_KEY='cs_pix_pendente', CONF_KEY='cs_consulta_confirmada';
+let RESTAURADO=false;
+function guarda(k,v){ try{ localStorage.setItem(k,JSON.stringify({...v,em:Date.now()})); }catch(e){} }
+function le(k,maxMs){ try{ const v=JSON.parse(localStorage.getItem(k)||'null'); if(v&&Date.now()-v.em<maxMs) return v; localStorage.removeItem(k); }catch(e){} return null; }
+function esquece(k){ try{ localStorage.removeItem(k); }catch(e){} }
+// Com o Pix na tela, o navegador pergunta antes de recarregar ou fechar a página.
+function avisoSaida(e){ e.preventDefault(); e.returnValue=''; }
+function botaoRecomecar(texto){
+  const b=document.createElement('button');b.className='btn';b.textContent=texto;
+  b.onclick=()=>{ esquece(PIX_KEY); esquece(CONF_KEY); window.removeEventListener('beforeunload',avisoSaida); location.reload(); };
+  return b;
+}
+async function retomaOuComeca(){
+  const conf=le(CONF_KEY,12*3600e3), pix=conf?null:le(PIX_KEY,6*3600e3);
+  if(!conf&&!pix) return start();
+  const r=conf||pix;
+  state.date=r.date; state.time=r.time; state.paciente={nome:r.nome||'',email:r.email||'',telefone:r.telefone||''};
+  if(conf){
+    RESTAURADO=true; setStep(100,'Consulta confirmada');
+    concluir(conf.protocolo,conf.agendado);
+    actionbar.appendChild(botaoRecomecar('Marcar outra consulta'));
+    return;
+  }
+  setStep(100,'Passo 3 de 3 · Pagamento');
+  const espera=bot('Conferindo o seu pagamento…');
+  let j=null; try{ j=await api('/api/checkout/'+pix.paymentId); }catch(e){}
+  espera.remove();
+  // Pagou enquanto a página recarregava: primeira vez que este aparelho vê o pagamento, então conta a conversão
+  // (o eventID e o transaction_id pelo protocolo evitam contar duas vezes) e guarda a confirmação.
+  if(j&&j.status==='approved'){ concluir(j.protocolo,j.agendado); actionbar.appendChild(botaoRecomecar('Marcar outra consulta')); return; }
+  // Pix recusado, cancelado ou vencido (mais de 30 minutos): começa de novo, dizendo por quê.
+  if((j&&['rejected','cancelled','expired'].includes(j.status))||Date.now()-pix.em>30*60*1000){
+    esquece(PIX_KEY);
+    bot('O Pix que você gerou antes não foi pago a tempo e venceu. Sem problema, vamos marcar de novo.');
+    return start();
+  }
+  const valorBR=Number(pix.valor||0).toFixed(2).replace('.',',');
+  bot('Você voltou para a página, e o seu horário de <b>'+rotulo(pix.date)+' às '+pix.time+'h</b> continua separado.<br><br>Falta só o Pix de <b>R$ '+valorBR+'</b>. Se você já pagou, toque em <b>Já paguei</b>.');
+  const box=document.createElement('div');box.className='pixbox';
+  box.innerHTML='<div class="v">R$ '+valorBR+'</div><div style="font-size:13px;color:var(--mut)">Pix • aprovação imediata</div><div class="code"></div><button class="copy" id="cp">Copiar código Pix</button>';
+  box.querySelector('.code').textContent=pix.copiaECola||'';
+  chat.appendChild(box);scroll();
+  document.getElementById('cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(pix.copiaECola||'');document.getElementById('cp').textContent='Copiado ✓';};
+  clearBar();
+  const btn=document.createElement('button');btn.className='btn coral';btn.textContent='Já paguei';
+  btn.onclick=()=>{ btn.disabled=true;btn.textContent='Confirmando…'; aguardarPagamento(pix.paymentId,btn); };
+  actionbar.appendChild(btn);
+  actionbar.appendChild(botaoRecomecar('Escolher outro horário'));
+  window.addEventListener('beforeunload',avisoSaida);
+  iniciarPolling(pix.paymentId);
+}
+retomaOuComeca();
 </script>
 </body>
 </html>
