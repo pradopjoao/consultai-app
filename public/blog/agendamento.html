@@ -167,7 +167,8 @@ fbq('init','1369928625011386');fbq('track','PageView');
   .code{font-family:monospace;font-size:11px;background:var(--menta);padding:8px;border-radius:8px;margin-top:8px;word-break:break-all;color:var(--mut)}
   .copy{margin-top:8px;background:var(--teal-deep);color:#fff;border:none;padding:10px 16px;border-radius:999px;font-weight:700;cursor:pointer}
   .ok{align-self:stretch;background:var(--menta);border:1px solid #CFE8E1;border-radius:14px;padding:16px;color:var(--teal-deep)}
-  .ok b{display:block;font-size:17px;margin-bottom:4px}
+  .ok b{font-weight:700}
+  .ok b.tit{display:block;font-size:17px;margin-bottom:4px}
   .foot{font-size:10.5px;color:#9AAEB3;text-align:center;padding:6px 16px 0}
   .typing{font-size:13px;color:var(--mut);font-style:italic;align-self:flex-start;padding-left:6px}
   .err{align-self:stretch;background:#FCEDE9;border:1px solid #f3c9bd;color:#9a2a12;border-radius:12px;padding:12px;font-size:13px}
@@ -623,10 +624,10 @@ function concluir(protocolo, agendado){
     const ok=document.createElement('div');ok.className='ok';
     if(agendado===false){
       // Pagou, mas o agendamento não entrou (raro). Tranquiliza o paciente — o médico já foi avisado.
-      ok.innerHTML='<b>Pagamento recebido! ✅</b> '+(state.paciente.nome?((state.paciente.nome.split(' ')[0])+', '):'')+'estamos confirmando o seu horário de <b>'+rotulo(state.date)+' às '+state.time+'h</b> e você será contatado(a) no <b>WhatsApp</b> em instantes.';
+      ok.innerHTML='<b class="tit">Pagamento recebido! ✅</b> '+(state.paciente.nome?((state.paciente.nome.split(' ')[0])+', '):'')+'estamos confirmando o seu horário de <b>'+rotulo(state.date)+' às '+state.time+'h</b> e você será contatado(a) no <b>WhatsApp</b> em instantes.';
       chat.appendChild(ok);
     } else {
-      ok.innerHTML='<b>Consulta confirmada! 🎉</b> '+(state.paciente.nome?(primeiroNome(state.paciente.nome)+', '):'')+'sua consulta é <b>'+rotulo(state.date)+' às '+state.time+'h</b>.<br>Enviaremos o link da videochamada no seu WhatsApp.'+(protocolo?(' Protocolo: <b>'+protocolo+'</b>.'):'');
+      ok.innerHTML='<b class="tit">Consulta confirmada! 🎉</b> '+(state.paciente.nome?(primeiroNome(state.paciente.nome)+', '):'')+'sua consulta é <b>'+rotulo(state.date)+' às '+state.time+'h</b>.<br>Enviaremos o link da videochamada no seu WhatsApp.'+(protocolo?(' Protocolo: <b>'+protocolo+'</b>.'):'');
       chat.appendChild(ok);
       bot('📧 Enviamos um <b>e-mail de confirmação</b> para <b>'+(state.paciente.email||'seu e-mail')+'</b> com todos os detalhes. Não achou? Dá uma olhada no <b>lixo eletrônico</b>.');
     }
