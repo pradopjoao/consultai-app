@@ -705,10 +705,11 @@ async function retomaOuComeca(){
   // Pagou enquanto a página recarregava: primeira vez que este aparelho vê o pagamento, então conta a conversão
   // (o eventID e o transaction_id pelo protocolo evitam contar duas vezes) e guarda a confirmação.
   if(j&&j.status==='approved'){ concluir(j.protocolo,j.agendado); actionbar.appendChild(botaoRecomecar('Marcar outra consulta')); return; }
-  // Pix recusado, cancelado ou vencido (mais de 30 minutos): começa de novo, dizendo por quê.
-  if((j&&['rejected','cancelled','expired'].includes(j.status))||Date.now()-pix.em>30*60*1000){
+  // Pix recusado ou cancelado, ou passados os 15 minutos em que a agenda segura o horário (reserva_pix_min da
+  // plataforma): começa de novo, dizendo por quê. Quem pagou depois disso cai no 'approved' acima.
+  if((j&&['rejected','cancelled','expired'].includes(j.status))||Date.now()-pix.em>15*60*1000){
     esquece(PIX_KEY);
-    bot('O Pix que você gerou antes não foi pago a tempo e venceu. Sem problema, vamos marcar de novo.');
+    bot('O horário que você tinha separado já foi liberado, porque o Pix não foi pago a tempo. Sem problema, vamos marcar de novo.');
     return start();
   }
   const valorBR=Number(pix.valor||0).toFixed(2).replace('.',',');
