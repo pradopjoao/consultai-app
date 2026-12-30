@@ -1,0 +1,16 @@
+{
+  "carrossel": "09",
+  "tom": "teal",
+  "tema": "Receita de uso contínuo acabando?",
+  "slides": [
+    {"tipo": "capa", "pos": "62% 30%", "tam": 27, "forte": true, "h": "Receita de uso contínuo [acabando?]", "sub": "Não espere a última caixa para resolver."},
+    {"tipo": "segunda", "h": "Remédio de uso contínuo? [Renove sem correria]", "painel": "Pressão, tireoide, colesterol: a receita vence e o tratamento não pode parar. Veja como se organizar."},
+    {"tipo": "jogo", "icone": "relogio", "h": "Ficar sem remédio cobra caro", "painel": "Parar o remédio de uso contínuo por falta de receita pode descontrolar a pressão, o açúcar ou a tireoide."},
+    {"tipo": "lista", "kick": "ANTES DE ACABAR", "h": "Olhe a validade com antecedência", "itens": ["Confira a data da receita", "Conte quantas caixas ainda tem", "Marque a consulta com uma semana de folga"]},
+    {"tipo": "foto_meio", "kick": "NA CONSULTA", "h": "Mostre o que você usa", "pos": "50% 45%", "texto": "Tenha à mão as caixas ou a receita antiga e os exames recentes. A renovação sai quando indicado pelo médico."},
+    {"tipo": "lista", "kick": "O MÉDICO VAI OLHAR", "h": "Renovar também é reavaliar", "itens": ["Se o remédio está funcionando", "Se há efeito colateral", "Se está na hora de algum exame"]},
+    {"tipo": "mito", "mito": "Renovar receita é só repetir o papel", "verdade": "É uma consulta. O médico avalia se o tratamento continua certo para você antes de renovar."},
+    {"tipo": "resumo", "h": "Para não ficar sem remédio", "itens": [["Validade da receita conferida", "ok"], ["Consulta com uma semana de folga", "ok"], ["Caixas e exames à mão", "ok"], ["Exame pedido quando precisa", "mais"]]},
+    {"tipo": "final", "pos": "62% 32%", "forte": true, "h": "Tratamento em dia, [sem sair de casa]", "sub": "Manda pra alguém que vive deixando a receita vencer."}
+  ]
+}
