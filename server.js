@@ -350,6 +350,14 @@ const nomeDaMarca   = (marca) => (marca === 'clinico' ? 'Clínico Geral Online' 
    agora existe um preço quebrado e "R$ 29,6" ficaria feio no e-mail. */
 const precoBR = (v) => Number(v).toFixed(2).replace('.', ',');
 
+/* Link curto de indicação: /i/ABC123 abre o agendamento do mesmo site já com o código.
+   (pedido do João, 31/12, item 7). Só letras e números; o servidor de agendamento confere o código. */
+app.get(/^\/i\/([A-Za-z0-9]{4,12})\/?$/, (req, res) => {
+  const codigo = req.params[0].toUpperCase();
+  res.set('Cache-Control', 'no-store');
+  res.redirect(302, '/agendamento?indicacao=' + encodeURIComponent(codigo));
+});
+
 app.get('/', (req, res, next) => {
   if (!ehClinico(req)) return next();
   res.set('Cache-Control', 'public, max-age=0, must-revalidate');
