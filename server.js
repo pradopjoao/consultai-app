@@ -358,6 +358,15 @@ app.get(/^\/i\/([A-Za-z0-9]{4,12})\/?$/, (req, res) => {
   res.redirect(302, '/agendamento?indicacao=' + encodeURIComponent(codigo));
 });
 
+/* Link curto de indicação pelo WhatsApp: /w/ABC123 abre a conversa com o assistente já com o código escrito.
+   (João, 31/12: o link do WhatsApp com a mensagem no endereço parecia estranho para quem recebe de um amigo.) */
+const ZAP_ROBO = String(process.env.WHATSAPP_ROBO || '5511976544002').replace(/\D/g, '');
+app.get(/^\/w\/([A-Za-z0-9]{4,12})\/?$/, (req, res) => {
+  const codigo = req.params[0].toUpperCase();
+  res.set('Cache-Control', 'no-store');
+  res.redirect(302, 'https://wa.me/' + ZAP_ROBO + '?text=' + encodeURIComponent('Oi! Quero marcar uma consulta. Código de indicação: ' + codigo));
+});
+
 app.get('/', (req, res, next) => {
   if (!ehClinico(req)) return next();
   res.set('Cache-Control', 'public, max-age=0, must-revalidate');
