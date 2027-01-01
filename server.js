@@ -1647,7 +1647,19 @@ app.post('/api/checkout', rateLimit(8, 10 * 60 * 1000), async (req, res) => {
     res.status(500).json({ ok: false, erro: e.message });
   }
 });
-app.get('/api/checkout/:id', async (req, res) => {
+// Consulta do status do Pix: o navegador do paciente pergunta a cada poucos segundos. Limite por visitante, somando
+// todos os números de pagamento, para ninguém varrer números de pagamento nem gastar a cota do Mercado Pago (auditoria 01/01).
+const _rlStatus = new Map();
+function limiteStatus(req, res, next) {
+  const ip = ipDoCliente(req), now = Date.now();
+  let e = _rlStatus.get(ip);
+  if (!e || now > e.reset) { e = { count: 0, reset: now + 10 * 60 * 1000 }; _rlStatus.set(ip, e); }
+  if (_rlStatus.size > 50000) _rlStatus.clear();
+  if (++e.count > 600) return res.status(429).json({ ok: false, erro: 'Muitas tentativas. Aguarde alguns minutos.' });
+  next();
+}
+app.get('/api/checkout/:id', limiteStatus, async (req, res) => {
+  if (!/^\d{1,20}$/.test(String(req.params.id))) return res.status(400).json({ ok: false, erro: 'Pagamento inválido' });
   try {
     const id = String(req.params.id);
     const status = await mpStatus(id);
@@ -1666,7 +1678,7 @@ app.get('/api/checkout/:id', async (req, res) => {
     res.json({ ok: true, status });
   } catch (e) {
     console.error('[checkout/status] erro no pagamento ' + req.params.id + ': ' + e.message);
-    res.status(500).json({ ok: false, erro: e.message });
+    res.status(500).json({ ok: false, erro: 'Não deu para consultar o pagamento agora. Tente de novo em instantes.' });
   }
 });
 // Webhook do Mercado Pago (configure a URL no painel do MP)
